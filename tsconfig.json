@@ -10,7 +10,11 @@
     "strict": true,
     "forceConsistentCasingInFileNames": true,
     "module": "ESNext",
-    "types": ["vitest/globals", "@testing-library/jest-dom/vitest"],
+    "types": [
+      "@mui/system",
+      "vitest/globals",
+      "@testing-library/jest-dom/vitest"
+    ],
     "moduleResolution": "Bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
