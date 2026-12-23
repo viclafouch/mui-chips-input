@@ -6,7 +6,7 @@ import { MuiChipsInput } from './index'
 export default {
   title: 'MuiChipsInput',
   component: MuiChipsInput
-} as Meta<typeof MuiChipsInput>
+} satisfies Meta<typeof MuiChipsInput>
 
 const theme = createTheme()
 

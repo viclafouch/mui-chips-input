@@ -1,22 +1,19 @@
-export function append<T extends unknown[]>(array: T, item: T[keyof T]): T {
-  return [...array, item] as T
+export function append<Item>(array: Item[], item: Item): Item[] {
+  return [...array, item]
 }
 
-export function removeIndex<T extends unknown[]>(
-  array: T,
-  indexItem: number
-): T {
+export function removeIndex<Item>(array: Item[], indexItem: number): Item[] {
   return array.filter((_, index) => {
     return indexItem !== index
-  }) as T
+  })
 }
 
-export function updateIndex<T extends unknown[]>(
-  array: T,
+export function updateIndex<Item>(
+  array: Item[],
   indexItem: number,
-  item: T[keyof T]
-): T {
+  item: Item
+): Item[] {
   return array.map((chipItem, index) => {
     return indexItem === index ? item : chipItem
-  }) as T
+  })
 }

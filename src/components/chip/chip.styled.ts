@@ -1,7 +1,7 @@
 import Chip from '@mui/material/Chip'
 import { styled } from '@mui/material/styles'
 
-const ChipStyled = styled(Chip)(({ theme, size }) => {
+export const ChipStyled = styled(Chip)(({ theme, size }) => {
   return `
     max-width: 100%;
     margin: 2px 4px;
@@ -19,7 +19,3 @@ const ChipStyled = styled(Chip)(({ theme, size }) => {
     }
   `
 })
-
-export default {
-  ChipStyled
-}

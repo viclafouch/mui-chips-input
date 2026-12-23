@@ -3,37 +3,47 @@ import { vi } from 'vitest'
 import EmailIcon from '@mui/icons-material/Email'
 import { render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import * as testUtils from '../../testUtils'
-import TextFieldChips from './TextFieldChips'
-import '@testing-library/jest-dom/vitest'
+import {
+  addChip,
+  clearAllChips,
+  deleteChip,
+  getClearAllButton,
+  getInputElement,
+  queryClearAllButton,
+  typeInInputElement
+} from '@/test-utils'
+import { TextFieldChips } from './text-field-chips'
 
 describe('components/TextFieldChips', () => {
   afterEach(() => {
     vi.restoreAllMocks()
   })
 
-  test('should not crash', () => {
-    render(<TextFieldChips chips={[]} />)
+  it('should not crash', () => {
+    expect(() => {
+      return render(<TextFieldChips chips={[]} />)
+    }).not.toThrow()
   })
 
-  test('should display chips', () => {
+  it('should display chips', () => {
     const screen = render(<TextFieldChips chips={['foo', 'bar']} />)
-    expect(screen.getByTitle('foo')).toBeTruthy()
-    expect(screen.getByTitle('bar')).toBeTruthy()
+    expect(screen.getByTitle('foo')).toBeInTheDocument()
+    expect(screen.getByTitle('bar')).toBeInTheDocument()
   })
 
-  test('should call onAddChip when new chip is added with enter key', async () => {
+  it('should call onAddChip when new chip is added with enter key', async () => {
+    const user = userEvent.setup()
     const callbackOnAddChip = vi.fn(() => {})
     const screen = render(
       <TextFieldChips chips={[]} onAddChip={callbackOnAddChip} />
     )
-    const inputElement = screen.getByRole('textbox') as HTMLInputElement
-    await userEvent.type(inputElement, 'test', { delay: 1 })
-    await userEvent.keyboard('{enter}')
+    await typeInInputElement(screen, 'test')
+    await user.keyboard('{enter}')
     expect(callbackOnAddChip).toHaveBeenCalledWith('test')
   })
 
-  test('should call onAddChip when new chip is added with a custom key in string', async () => {
+  it('should call onAddChip when new chip is added with a custom key in string', async () => {
+    const user = userEvent.setup()
     const callbackOnAddChip = vi.fn(() => {})
     const screen = render(
       <TextFieldChips
@@ -42,13 +52,13 @@ describe('components/TextFieldChips', () => {
         onAddChip={callbackOnAddChip}
       />
     )
-    const inputElement = screen.getByRole('textbox') as HTMLInputElement
-    await userEvent.type(inputElement, 'test', { delay: 1 })
-    await userEvent.keyboard('{a}')
+    await typeInInputElement(screen, 'test')
+    await user.keyboard('{a}')
     expect(callbackOnAddChip).toHaveBeenCalledWith('test')
   })
 
-  test('should call onAddChip when new chip is added with a custom key in array', async () => {
+  it('should call onAddChip when new chip is added with a custom key in array', async () => {
+    const user = userEvent.setup()
     const callbackOnAddChip = vi.fn(() => {})
     const screen = render(
       <TextFieldChips
@@ -57,33 +67,31 @@ describe('components/TextFieldChips', () => {
         onAddChip={callbackOnAddChip}
       />
     )
-    const inputElement = screen.getByRole('textbox') as HTMLInputElement
-    await userEvent.type(inputElement, 'test', { delay: 1 })
-    await userEvent.keyboard('{p}')
+    await typeInInputElement(screen, 'test')
+    await user.keyboard('{p}')
     expect(callbackOnAddChip).toHaveBeenCalledWith('test')
   })
 
-  test('should call onDeleteChip when user click on the svg icon', async () => {
+  it('should call onDeleteChip when user click on the svg icon', async () => {
     const callbackOnDeleteChip = vi.fn(() => {})
     const screen = render(
       <TextFieldChips chips={['test']} onDeleteChip={callbackOnDeleteChip} />
     )
-    const deleteSvg = screen.getByTestId('CancelIcon')
-    await userEvent.click(deleteSvg)
+    await deleteChip(screen, 0)
     expect(callbackOnDeleteChip).toHaveBeenCalledWith(0)
   })
 
-  test('should call onInputChange when user updates the input', async () => {
+  it('should call onInputChange when user updates the input', async () => {
     const callbackOnInputChange = vi.fn(() => {})
     const screen = render(
       <TextFieldChips chips={['test']} onInputChange={callbackOnInputChange} />
     )
-    const inputElement = screen.getByRole('textbox') as HTMLInputElement
-    await userEvent.type(inputElement, 'test', { delay: 1 })
-    expect(callbackOnInputChange).toHaveBeenCalled()
+    await typeInInputElement(screen, 'test')
+    expect(callbackOnInputChange).toHaveBeenLastCalledWith('test')
   })
 
-  test('should clear input on blur when clearInputOnBlur', async () => {
+  it('should clear input on blur when clearInputOnBlur', async () => {
+    const user = userEvent.setup()
     const callbackOnInputChange = vi.fn(() => {})
     const screen = render(
       <TextFieldChips
@@ -93,44 +101,47 @@ describe('components/TextFieldChips', () => {
       />
     )
 
-    expect(testUtils.getInputElement(screen).value).toBe('')
-    await testUtils.typeInInputElement(screen, 'foo')
-    expect(testUtils.getInputElement(screen).value).toBe('foo')
-    await userEvent.click(document.body)
+    expect(getInputElement(screen)).toHaveValue('')
+    await typeInInputElement(screen, 'foo')
+    expect(getInputElement(screen)).toHaveValue('foo')
+    await user.click(document.body)
 
-    expect(testUtils.getInputElement(screen).value).toBe('')
+    expect(getInputElement(screen)).toHaveValue('')
     expect(callbackOnInputChange).toHaveBeenCalledWith('')
   })
 
-  test('should add chip on blur when addOnBlur', async () => {
+  it('should add chip on blur when addOnBlur', async () => {
+    const user = userEvent.setup()
     const callbackOnAddChip = vi.fn(() => {})
     const screen = render(
       <TextFieldChips chips={[]} addOnBlur onAddChip={callbackOnAddChip} />
     )
 
-    await testUtils.typeInInputElement(screen, 'foo')
-    await userEvent.click(document.body)
-    expect(testUtils.getInputElement(screen).value).toBe('')
+    await typeInInputElement(screen, 'foo')
+    await user.click(document.body)
+    expect(getInputElement(screen)).toHaveValue('')
     expect(callbackOnAddChip).toHaveBeenCalledWith('foo')
   })
 
-  test('should not clear input on blur when no clearInputOnBlur', async () => {
+  it('should not clear input on blur when no clearInputOnBlur', async () => {
+    const user = userEvent.setup()
+    const typedText = 'foo'
     const callbackOnInputChange = vi.fn(() => {})
     const screen = render(
       <TextFieldChips chips={['test']} onInputChange={callbackOnInputChange} />
     )
 
-    expect(testUtils.getInputElement(screen).value).toBe('')
-    await testUtils.typeInInputElement(screen, 'foo')
-    expect(testUtils.getInputElement(screen).value).toBe('foo')
-    expect(callbackOnInputChange).toHaveBeenCalledTimes(3)
-    await userEvent.click(document.body)
+    expect(getInputElement(screen)).toHaveValue('')
+    await typeInInputElement(screen, typedText)
+    expect(getInputElement(screen)).toHaveValue(typedText)
+    expect(callbackOnInputChange).toHaveBeenCalledTimes(typedText.length)
+    await user.click(document.body)
 
-    expect(testUtils.getInputElement(screen).value).toBe('foo')
-    expect(callbackOnInputChange).toHaveBeenCalledTimes(3)
+    expect(getInputElement(screen)).toHaveValue(typedText)
+    expect(callbackOnInputChange).toHaveBeenCalledTimes(typedText.length)
   })
 
-  test('should show error text on validation failed', async () => {
+  it('should show error text on validation failed', async () => {
     const callbackOnAddChip = vi.fn(() => {})
     const screen = render(
       <TextFieldChips
@@ -145,14 +156,14 @@ describe('components/TextFieldChips', () => {
       />
     )
 
-    await testUtils.addChip(screen, 'bar')
-    expect(testUtils.getInputElement(screen).value).toBe('bar')
+    await addChip(screen, 'bar')
+    expect(getInputElement(screen)).toHaveValue('bar')
     expect(callbackOnAddChip).not.toHaveBeenCalled()
-    expect(screen.getByText('foo')).toBeTruthy()
-    expect(screen.getByText('foo').className.includes('Mui-error')).toBe(true)
+    expect(screen.getByText('foo')).toBeInTheDocument()
+    expect(screen.getByText('foo').className).toContain('Mui-error')
   })
 
-  test('should show not error text on validation is false', async () => {
+  it('should show not error text on validation is false', async () => {
     const callbackOnAddChip = vi.fn(() => {})
     const screen = render(
       <TextFieldChips
@@ -164,12 +175,12 @@ describe('components/TextFieldChips', () => {
       />
     )
 
-    await testUtils.addChip(screen, 'bar')
-    expect(testUtils.getInputElement(screen).value).toBe('bar')
+    await addChip(screen, 'bar')
+    expect(getInputElement(screen)).toHaveValue('bar')
     expect(callbackOnAddChip).not.toHaveBeenCalled()
   })
 
-  test('should reset input when value is only spaces', async () => {
+  it('should reset input when value is only spaces', async () => {
     const callbackOnAddChip = vi.fn(() => {})
     const callbackOnInputChange = vi.fn(() => {})
     const screen = render(
@@ -180,13 +191,13 @@ describe('components/TextFieldChips', () => {
       />
     )
 
-    await testUtils.addChip(screen, '     ')
-    expect(testUtils.getInputElement(screen).value).toBe('')
+    await addChip(screen, '     ')
+    expect(getInputElement(screen)).toHaveValue('')
     expect(callbackOnAddChip).not.toHaveBeenCalled()
     expect(callbackOnInputChange).toHaveBeenLastCalledWith('')
   })
 
-  test('should show clear all chips and can clear all', async () => {
+  it('should show clear all chips and can clear all', async () => {
     const callbackOnDeleteAll = vi.fn(() => {})
     const screen = render(
       <TextFieldChips
@@ -195,81 +206,92 @@ describe('components/TextFieldChips', () => {
       />
     )
 
-    expect(testUtils.getClearAllButton(screen)).toBeVisible()
+    expect(getClearAllButton(screen)).toBeVisible()
 
-    await testUtils.clearAllChips(screen)
+    await clearAllChips(screen)
 
-    expect(callbackOnDeleteAll).toHaveBeenCalled()
+    expect(callbackOnDeleteAll).toHaveBeenCalledWith()
   })
 
-  test('should hide clear all chips when no chips', () => {
+  it('should hide clear all chips when no chips', () => {
     const screen = render(<TextFieldChips chips={[]} />)
 
-    expect(testUtils.getClearAllButton(screen)).not.toBeVisible()
+    expect(getClearAllButton(screen)).not.toBeVisible()
   })
 
-  test('should hide clear all chips when hideClearAll', () => {
+  it('should hide clear all chips when hideClearAll', () => {
     const screen = render(
       <TextFieldChips chips={['test', 'bar']} hideClearAll />
     )
 
-    expect(testUtils.getClearAllButton(screen)).toBeFalsy()
+    expect(queryClearAllButton(screen)).not.toBeInTheDocument()
+  })
+})
+
+describe('components/TextFieldChips edition', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
   })
 
-  test('should show chip value and chip in color on double click', async () => {
+  it('should show chip value and chip in color on double click', async () => {
+    const user = userEvent.setup()
     const screen = render(<TextFieldChips chips={['test']} />)
 
     const chip = screen.getByTitle('test')
-    await userEvent.dblClick(chip)
+    await user.dblClick(chip)
 
-    expect(testUtils.getInputElement(screen).value).toBe('test')
+    expect(getInputElement(screen)).toHaveValue('test')
     expect(chip.classList.contains('MuiChipsInput-Chip-Editing')).toBe(true)
   })
 
-  test('should undo editing on re double click', async () => {
+  it('should undo editing on re double click', async () => {
+    const user = userEvent.setup()
     const screen = render(<TextFieldChips chips={['test']} />)
 
     const chip = screen.getByTitle('test')
-    await userEvent.dblClick(chip)
+    await user.dblClick(chip)
 
-    expect(testUtils.getInputElement(screen).value).toBe('test')
+    expect(getInputElement(screen)).toHaveValue('test')
     expect(chip.classList.contains('MuiChipsInput-Chip-Editing')).toBe(true)
 
-    await userEvent.dblClick(chip)
+    await user.dblClick(chip)
 
-    expect(testUtils.getInputElement(screen).value).toBe('')
+    expect(getInputElement(screen)).toHaveValue('')
     expect(chip.classList.contains('MuiChipsInput-Chip-Editing')).toBe(false)
   })
 
-  test('should not be able to edit a chip when disableEdition is true', async () => {
+  it('should not be able to edit a chip when disableEdition is true', async () => {
+    const user = userEvent.setup()
     const screen = render(<TextFieldChips chips={['test']} disableEdition />)
 
     const chip = screen.getByTitle('test')
-    await userEvent.dblClick(chip)
+    await user.dblClick(chip)
 
-    expect(testUtils.getInputElement(screen).value).toBe('')
+    expect(getInputElement(screen)).toHaveValue('')
 
     expect(chip.classList.contains('MuiChipsInput-Chip-Editing')).toBe(false)
   })
 
-  test('should update editing chip on click away', async () => {
+  it('should update editing chip on click away', async () => {
+    const user = userEvent.setup()
     const screen = render(<TextFieldChips chips={['test', 'toto']} />)
 
     const chip = screen.getByTitle('test')
-    await userEvent.dblClick(chip)
+    await user.dblClick(chip)
 
-    expect(testUtils.getInputElement(screen).value).toBe('test')
+    expect(getInputElement(screen)).toHaveValue('test')
     expect(chip.classList.contains('MuiChipsInput-Chip-Editing')).toBe(true)
 
     const chip2 = screen.getByTitle('toto')
-    await userEvent.dblClick(chip2)
+    await user.dblClick(chip2)
 
-    expect(testUtils.getInputElement(screen).value).toBe('toto')
+    expect(getInputElement(screen)).toHaveValue('toto')
     expect(chip.classList.contains('MuiChipsInput-Chip-Editing')).toBe(false)
     expect(chip2.classList.contains('MuiChipsInput-Chip-Editing')).toBe(true)
   })
 
-  test('should not valid chip on double click', async () => {
+  it('should not valid chip on double click', async () => {
+    const user = userEvent.setup()
     const callbackValidation = vi.fn(() => {
       return true
     })
@@ -278,12 +300,13 @@ describe('components/TextFieldChips', () => {
     )
 
     const chip = screen.getByTitle('test')
-    await userEvent.dblClick(chip)
+    await user.dblClick(chip)
 
     expect(callbackValidation).not.toHaveBeenCalled()
   })
 
-  test('should call onEdit prop', async () => {
+  it('should call onEdit prop', async () => {
+    const user = userEvent.setup()
     const callbackOnEditChip = vi.fn(() => {})
     const screen = render(
       <TextFieldChips
@@ -294,19 +317,19 @@ describe('components/TextFieldChips', () => {
     )
 
     const chip = screen.getByTitle('I like')
-    await userEvent.dblClick(chip)
+    await user.dblClick(chip)
 
-    await testUtils.typeInInputElement(screen, ' apples')
-    expect(testUtils.getInputElement(screen).value).toBe('I like apples')
-    await userEvent.keyboard('{enter}')
+    await typeInInputElement(screen, ' apples')
+    expect(getInputElement(screen)).toHaveValue('I like apples')
+    await user.keyboard('{enter}')
 
     expect(callbackOnEditChip).toHaveBeenCalledWith('I like apples', 0)
-    expect(testUtils.getInputElement(screen).value).toBe('')
+    expect(getInputElement(screen)).toHaveValue('')
     expect(chip.classList.contains('MuiChipsInput-Chip-Editing')).toBe(false)
-    expect(screen.getAllByRole('button').length).toBe(1)
+    expect(screen.getAllByRole('button')).toHaveLength(1)
   })
 
-  test('should apply custom chip props when using renderChip', () => {
+  it('should apply custom chip props when using renderChip', () => {
     const screen = render(
       <TextFieldChips
         chips={['test']}
@@ -315,17 +338,17 @@ describe('components/TextFieldChips', () => {
             <ChipComponent
               key={key}
               {...ChipProps}
-              deleteIcon={<EmailIcon />}
+              deleteIcon={<EmailIcon titleAccess="Email" />}
             />
           )
         }}
       />
     )
 
-    expect(screen.getByTestId('EmailIcon')).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'Email' })).toBeInTheDocument()
   })
 
-  test('should control the input value', async () => {
+  it('should control the input value', async () => {
     const callbackOnInputChange = vi.fn(() => {})
     const screen = render(
       <TextFieldChips
@@ -335,9 +358,9 @@ describe('components/TextFieldChips', () => {
       />
     )
 
-    expect(testUtils.getInputElement(screen).value).toBe('Hello world')
+    expect(getInputElement(screen)).toHaveValue('Hello world')
 
-    await testUtils.typeInInputElement(screen, ' ')
+    await typeInInputElement(screen, ' ')
 
     expect(callbackOnInputChange).toHaveBeenCalledWith('Hello world ')
   })

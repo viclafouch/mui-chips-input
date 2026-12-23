@@ -1,11 +1,11 @@
 import React from 'react'
 import { KEYBOARD_KEY } from '@shared/constants/event'
-import type { MuiChipsInputChipProps } from '../../index.types'
-import Styled from './Chip.styled'
+import type { MuiChipsInputChipProps } from '@/index.types'
+import { ChipStyled } from './chip.styled'
 
 type ChipProps = MuiChipsInputChipProps
 
-const Chip = ({
+export const Chip = ({
   className,
   index,
   onDelete,
@@ -28,20 +28,17 @@ const Chip = ({
   }
 
   const handleDoubleClick = (event: React.MouseEvent) => {
-    const target = event.target as HTMLElement
+    const isClickOnLabel =
+      'textContent' in event.target &&
+      event.target.textContent === restChipProps.label
 
-    // Return if click on a svg icon
-    if (target.textContent !== restChipProps.label) {
-      return
-    }
-
-    if (!disabled) {
+    if (isClickOnLabel && !disabled) {
       onEdit(index)
     }
   }
 
   return (
-    <Styled.ChipStyled
+    <ChipStyled
       className={`MuiChipsInput-Chip ${
         isEditing ? 'MuiChipsInput-Chip-Editing' : ''
       } ${className || ''}`}
@@ -55,5 +52,3 @@ const Chip = ({
     />
   )
 }
-
-export default Chip

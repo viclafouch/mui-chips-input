@@ -7,18 +7,20 @@ import pkg from './package.json' with { type: 'json' }
 const external = [
   ...Object.keys(pkg.peerDependencies ?? {}),
   'react/jsx-runtime',
-  /^@mui\/material\//,
-  /^@mui\/icons-material\//
+  /^@mui\/material\//u,
+  /^@mui\/icons-material\//u
 ]
 
 export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    setupFiles: ['@testing-library/jest-dom/vitest'],
     exclude: [...configDefaults.exclude, '**/dist/**']
   },
   resolve: {
     alias: {
+      '@': resolve(import.meta.dirname, './src'),
       '@assets': resolve(import.meta.dirname, './src/assets'),
       '@shared': resolve(import.meta.dirname, './src/shared'),
       '@components': resolve(import.meta.dirname, './src/components')

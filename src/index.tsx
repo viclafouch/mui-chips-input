@@ -1,5 +1,5 @@
 import React from 'react'
-import TextFieldChips from '@components/TextFieldChip/TextFieldChips'
+import { TextFieldChips } from '@components/text-field-chip/text-field-chips'
 import { KEYBOARD_KEY } from '@shared/constants/event'
 import { append, removeIndex, updateIndex } from '@shared/helpers/array'
 import type {

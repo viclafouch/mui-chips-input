@@ -2,14 +2,14 @@ import Chip from '@mui/material/Chip'
 import { styled } from '@mui/material/styles'
 import TextField from '@mui/material/TextField'
 
-const EndAdornmentClose = styled('div')`
+export const EndAdornmentClose = styled('div')`
   top: 50%;
   transform: translateY(-50%);
   right: 10px;
   position: absolute;
 `
 
-const TextFieldStyled = styled(TextField)((props) => {
+export const TextFieldStyled = styled(TextField)((props) => {
   return `
     max-width: 100%;
 
@@ -35,7 +35,7 @@ const TextFieldStyled = styled(TextField)((props) => {
   `
 })
 
-const ChipStyled = styled(Chip)(({ theme, size }) => {
+export const ChipStyled = styled(Chip)(({ theme, size }) => {
   return `
     max-width: 100%;
     margin: 2px 4px;
@@ -47,9 +47,3 @@ const ChipStyled = styled(Chip)(({ theme, size }) => {
     }
   `
 })
-
-export default {
-  ChipStyled,
-  TextFieldStyled,
-  EndAdornmentClose
-}

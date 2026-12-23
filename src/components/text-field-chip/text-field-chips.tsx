@@ -1,5 +1,5 @@
 import React from 'react'
-import Chip from '@components/Chip/Chip'
+import { Chip } from '@components/chip/chip'
 import CloseIcon from '@mui/icons-material/Close'
 import ClickAwayListener from '@mui/material/ClickAwayListener'
 import IconButton from '@mui/material/IconButton'
@@ -12,8 +12,8 @@ import type {
   MuiChipsInputChipComponent,
   MuiChipsInputChipProps,
   MuiChipsInputProps
-} from '../../index.types'
-import Styled from './TextFieldChips.styled'
+} from '@/index.types'
+import { EndAdornmentClose, TextFieldStyled } from './text-field-chips.styled'
 
 type TextFieldChipsProps = TextFieldProps & {
   chips: MuiChipsInputChip[]
@@ -37,8 +37,9 @@ type TextFieldChipsProps = TextFieldProps & {
   ) => React.ReactNode
 }
 
-const TextFieldChips = React.forwardRef(
-  // eslint-disable-next-line max-lines-per-function -- forwardRef component with many event handlers that cannot be easily split
+// oxlint-disable-next-line viclafouch/no-forward-ref -- React 18 is a supported peer and gives no ref prop to a function component
+export const TextFieldChips = React.forwardRef(
+  // oxlint-disable-next-line max-lines-per-function -- forwardRef component with many event handlers that cannot be easily split
   (
     {
       chips,
@@ -83,7 +84,7 @@ const TextFieldChips = React.forwardRef(
     }
 
     const inputValue = isControlled
-      ? (inputValueControlled as string)
+      ? inputValueControlled
       : inputValueUncontrolled
 
     const updateInputValue = (newInputValue: string) => {
@@ -117,7 +118,7 @@ const TextFieldChips = React.forwardRef(
       chipValue: MuiChipsInputChip,
       event?: React.KeyboardEvent<HTMLInputElement>
     ) => {
-      return (callback: () => void) => {
+      return (onValid: () => void) => {
         if (typeof validate === 'function') {
           const validation = validate(chipValue)
 
@@ -135,7 +136,7 @@ const TextFieldChips = React.forwardRef(
           }
         }
 
-        callback()
+        onValid()
       }
     }
 
@@ -223,7 +224,7 @@ const TextFieldChips = React.forwardRef(
     }
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-      // eslint-disable-next-line @typescript-eslint/no-deprecated
+      // oxlint-disable-next-line typescript/no-deprecated -- Safari sets isComposing to false on the Enter that ends an IME composition: only keyCode 229 reveals it
       const isKeyIsAdd = matchIsValidKeyToAdd(event.key, event.keyCode)
       const isBackspace = event.key === KEYBOARD_KEY.backspace
       const inputValueTrimmed = inputValue.trim()
@@ -302,11 +303,11 @@ const TextFieldChips = React.forwardRef(
     }
 
     const hasAtLeastOneChip = chips.length > 0
-    const { htmlInput, input, ...restSlotPropsInput } = slotProps || {}
+    const { htmlInput, input, ...restSlotPropsInput } = slotProps ?? {}
 
     return (
       <ClickAwayListener onClickAway={handleClickAway}>
-        <Styled.TextFieldStyled
+        <TextFieldStyled
           value={inputValue}
           onChange={handleChange}
           ref={propRef}
@@ -319,13 +320,12 @@ const TextFieldChips = React.forwardRef(
               onKeyDown: handleKeyDown,
               enterKeyHint: 'done',
               ref: handleRef,
-              // eslint-disable-next-line @typescript-eslint/no-misused-spread -- MUI slotProps are objects, not functions
+              // oxlint-disable-next-line typescript/no-misused-spread -- only the object form of the MUI slotProps is supported here
               ...htmlInput
             },
             input: {
               startAdornment: hasAtLeastOneChip
-                ? // eslint-disable-next-line react-hooks/refs -- false positive: renderChip is a render callback, not reading refs
-                  chips.map((chip, index) => {
+                ? chips.map((chip, index) => {
                     const key = `chip-${index}`
                     const ChipProps: MuiChipsInputChipProps = {
                       index,
@@ -347,7 +347,7 @@ const TextFieldChips = React.forwardRef(
                   })
                 : null,
               endAdornment: !hideClearAll ? (
-                <Styled.EndAdornmentClose
+                <EndAdornmentClose
                   style={{
                     visibility: hasAtLeastOneChip ? 'visible' : 'hidden'
                   }}
@@ -361,9 +361,9 @@ const TextFieldChips = React.forwardRef(
                   >
                     <CloseIcon fontSize="small" />
                   </IconButton>
-                </Styled.EndAdornmentClose>
+                </EndAdornmentClose>
               ) : null,
-              // eslint-disable-next-line @typescript-eslint/no-misused-spread -- MUI slotProps are objects, not functions
+              // oxlint-disable-next-line typescript/no-misused-spread -- only the object form of the MUI slotProps is supported here
               ...input
             },
             ...restSlotPropsInput
@@ -377,5 +377,3 @@ const TextFieldChips = React.forwardRef(
     )
   }
 )
-
-export default TextFieldChips
