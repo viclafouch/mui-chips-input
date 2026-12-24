@@ -42,7 +42,7 @@
     "lint:fix": "oxlint --fix && oxfmt",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "check-types": "attw --pack . --ignore-rules cjs-resolves-to-esm",
+    "check-types": "pnpm pack --out node_modules/.cache/package.tgz && attw node_modules/.cache/package.tgz --ignore-rules cjs-resolves-to-esm",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test": "vitest",
@@ -106,7 +106,7 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.29.0",
+      "version": "12.30.1",
       "onFail": "download"
     }
   }
