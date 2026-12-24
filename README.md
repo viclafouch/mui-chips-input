@@ -62,6 +62,15 @@ export default nextConfig
 
 ## [Documentation](https://viclafouch.github.io/mui-chips-input/)
 
+## Migrate from v9 to v10
+
+The components, their props and the exported names do not change.
+
+- The published file is now `dist/index.js`. An import of `mui-chips-input` stays the same. An import of `mui-chips-input/dist/mui-chips-input.es.js` must become `mui-chips-input`.
+- `package.json` has no `main` field anymore, only `exports`. A tool that does not read `exports`, such as webpack 4, no longer finds the package.
+- The published file is no longer minified: the bundler of your app does it.
+- The package declares `sideEffects: false`, so a bundler drops what your app does not use.
+
 ## Changelog
 
 Go to [GitHub Releases](https://github.com/viclafouch/mui-chips-input/releases)

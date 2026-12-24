@@ -1,33 +1,12 @@
 {
+  "extends": "@viclafouch/tsconfig/vite.json",
   "compilerOptions": {
-    "target": "ESNext",
-    "useDefineForClassFields": true,
-    "lib": ["DOM", "DOM.Iterable", "ESNext"],
-    "allowJs": false,
-    "skipLibCheck": true,
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
-    "strict": true,
-    "forceConsistentCasingInFileNames": true,
-    "module": "ESNext",
-    "types": [
-      "@mui/system",
-      "vitest/globals",
-      "@testing-library/jest-dom/vitest"
-    ],
-    "moduleResolution": "Bundler",
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "noEmit": true,
-    "jsx": "react-jsx",
+    "types": ["@mui/system", "@testing-library/jest-dom/vitest"],
     "paths": {
       "@/*": ["./src/*"],
-      "@assets/*": ["./src/assets/*"],
       "@shared/*": ["./src/shared/*"],
       "@components/*": ["./src/components/*"]
     }
   },
-  "include": ["src/**/*", ".storybook/**/*"],
-  "exclude": ["vite.config.ts", "coverage", "dist"],
-  "references": [{ "path": "./tsconfig.node.json" }]
+  "include": ["src", ".storybook/**/*", "*.ts"]
 }
