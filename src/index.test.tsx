@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { type MuiChipsInputProps, MuiChipsInput } from './index'
-import { addChip, deleteChip, typeInInputElement } from './test-utils'
+import { addChip, deleteChip, typeInInputElement } from './test/utils'
 
 type MuiChipsInputControlledProps = Partial<MuiChipsInputProps>
 

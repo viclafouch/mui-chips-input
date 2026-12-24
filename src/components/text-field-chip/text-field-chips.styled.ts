@@ -1,4 +1,3 @@
-import Chip from '@mui/material/Chip'
 import { styled } from '@mui/material/styles'
 import TextField from '@mui/material/TextField'
 
@@ -31,19 +30,6 @@ export const TextFieldStyled = styled(TextField)((props) => {
         padding: ${props.size === 'small' ? '3.5px 4px' : '7.5px 4px'};
         align-self: center;
       }
-    }
-  `
-})
-
-export const ChipStyled = styled(Chip)(({ theme, size }) => {
-  return `
-    max-width: 100%;
-    margin: 2px 4px;
-    height: ${size === 'small' ? '26px' : '32px'};
-
-    &[aria-disabled="true"] > svg.MuiChip-deleteIcon {
-      color: ${theme.palette.action.disabled};
-      cursor: default;
     }
   `
 })

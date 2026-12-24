@@ -11,7 +11,7 @@ import {
   getInputElement,
   queryClearAllButton,
   typeInInputElement
-} from '@/test-utils'
+} from '@/test/utils'
 import { TextFieldChips } from './text-field-chips'
 
 describe('components/TextFieldChips', () => {
@@ -20,9 +20,9 @@ describe('components/TextFieldChips', () => {
   })
 
   it('should not crash', () => {
-    expect(() => {
-      return render(<TextFieldChips chips={[]} />)
-    }).not.toThrow()
+    const screen = render(<TextFieldChips chips={[]} />)
+
+    expect(getInputElement(screen)).toBeInTheDocument()
   })
 
   it('should display chips', () => {
