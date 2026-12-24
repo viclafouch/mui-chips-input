@@ -1,5 +1,5 @@
 import React from 'react'
-import { vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import EmailIcon from '@mui/icons-material/Email'
 import { render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -27,6 +27,7 @@ describe('components/TextFieldChips', () => {
 
   it('should display chips', () => {
     const screen = render(<TextFieldChips chips={['foo', 'bar']} />)
+
     expect(screen.getByTitle('foo')).toBeInTheDocument()
     expect(screen.getByTitle('bar')).toBeInTheDocument()
   })
@@ -39,6 +40,7 @@ describe('components/TextFieldChips', () => {
     )
     await typeInInputElement(screen, 'test')
     await user.keyboard('{enter}')
+
     expect(callbackOnAddChip).toHaveBeenCalledWith('test')
   })
 
@@ -54,6 +56,7 @@ describe('components/TextFieldChips', () => {
     )
     await typeInInputElement(screen, 'test')
     await user.keyboard('{a}')
+
     expect(callbackOnAddChip).toHaveBeenCalledWith('test')
   })
 
@@ -69,6 +72,7 @@ describe('components/TextFieldChips', () => {
     )
     await typeInInputElement(screen, 'test')
     await user.keyboard('{p}')
+
     expect(callbackOnAddChip).toHaveBeenCalledWith('test')
   })
 
@@ -78,6 +82,7 @@ describe('components/TextFieldChips', () => {
       <TextFieldChips chips={['test']} onDeleteChip={callbackOnDeleteChip} />
     )
     await deleteChip(screen, 0)
+
     expect(callbackOnDeleteChip).toHaveBeenCalledWith(0)
   })
 
@@ -87,6 +92,7 @@ describe('components/TextFieldChips', () => {
       <TextFieldChips chips={['test']} onInputChange={callbackOnInputChange} />
     )
     await typeInInputElement(screen, 'test')
+
     expect(callbackOnInputChange).toHaveBeenLastCalledWith('test')
   })
 
@@ -102,8 +108,11 @@ describe('components/TextFieldChips', () => {
     )
 
     expect(getInputElement(screen)).toHaveValue('')
+
     await typeInInputElement(screen, 'foo')
+
     expect(getInputElement(screen)).toHaveValue('foo')
+
     await user.click(document.body)
 
     expect(getInputElement(screen)).toHaveValue('')
@@ -119,6 +128,7 @@ describe('components/TextFieldChips', () => {
 
     await typeInInputElement(screen, 'foo')
     await user.click(document.body)
+
     expect(getInputElement(screen)).toHaveValue('')
     expect(callbackOnAddChip).toHaveBeenCalledWith('foo')
   })
@@ -132,9 +142,12 @@ describe('components/TextFieldChips', () => {
     )
 
     expect(getInputElement(screen)).toHaveValue('')
+
     await typeInInputElement(screen, typedText)
+
     expect(getInputElement(screen)).toHaveValue(typedText)
     expect(callbackOnInputChange).toHaveBeenCalledTimes(typedText.length)
+
     await user.click(document.body)
 
     expect(getInputElement(screen)).toHaveValue(typedText)
@@ -157,6 +170,7 @@ describe('components/TextFieldChips', () => {
     )
 
     await addChip(screen, 'bar')
+
     expect(getInputElement(screen)).toHaveValue('bar')
     expect(callbackOnAddChip).not.toHaveBeenCalled()
     expect(screen.getByText('foo')).toBeInTheDocument()
@@ -176,6 +190,7 @@ describe('components/TextFieldChips', () => {
     )
 
     await addChip(screen, 'bar')
+
     expect(getInputElement(screen)).toHaveValue('bar')
     expect(callbackOnAddChip).not.toHaveBeenCalled()
   })
@@ -192,6 +207,7 @@ describe('components/TextFieldChips', () => {
     )
 
     await addChip(screen, '     ')
+
     expect(getInputElement(screen)).toHaveValue('')
     expect(callbackOnAddChip).not.toHaveBeenCalled()
     expect(callbackOnInputChange).toHaveBeenLastCalledWith('')
@@ -320,7 +336,9 @@ describe('components/TextFieldChips edition', () => {
     await user.dblClick(chip)
 
     await typeInInputElement(screen, ' apples')
+
     expect(getInputElement(screen)).toHaveValue('I like apples')
+
     await user.keyboard('{enter}')
 
     expect(callbackOnEditChip).toHaveBeenCalledWith('I like apples', 0)

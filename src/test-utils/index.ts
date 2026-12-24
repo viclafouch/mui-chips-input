@@ -28,6 +28,11 @@ export async function deleteChip(screen: RenderResult, chipIndex: number) {
   const user = userEvent.setup()
   // oxlint-disable-next-line testing-library/no-test-id-queries -- MUI renders the chip delete icon as an aria-hidden svg, with no role and no name
   const deleteSvg = screen.getAllByTestId('CancelIcon')[chipIndex]
+
+  if (!deleteSvg) {
+    throw new Error(`No delete icon at index ${chipIndex}`)
+  }
+
   await user.click(deleteSvg)
 }
 

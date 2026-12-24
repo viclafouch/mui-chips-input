@@ -1,5 +1,5 @@
 import React from 'react'
-import { Chip } from '@components/chip/chip'
+import { ChipList } from '@components/chip-list/chip-list'
 import CloseIcon from '@mui/icons-material/Close'
 import ClickAwayListener from '@mui/material/ClickAwayListener'
 import IconButton from '@mui/material/IconButton'
@@ -7,12 +7,7 @@ import type { TextFieldProps } from '@mui/material/TextField'
 import { KEYBOARD_KEY, KEYBOARD_KEYCODE } from '@shared/constants/event'
 import { matchIsBoolean } from '@shared/helpers/boolean'
 import { assocRefToPropRef } from '@shared/helpers/ref'
-import type {
-  MuiChipsInputChip,
-  MuiChipsInputChipComponent,
-  MuiChipsInputChipProps,
-  MuiChipsInputProps
-} from '@/index.types'
+import type { MuiChipsInputChip, MuiChipsInputProps } from '@/index.types'
 import { EndAdornmentClose, TextFieldStyled } from './text-field-chips.styled'
 
 type TextFieldChipsProps = TextFieldProps & {
@@ -30,11 +25,7 @@ type TextFieldChipsProps = TextFieldProps & {
   onInputChange?: (inputValue: string) => void
   onDeleteChip?: (chipIndex: number) => void
   onDeleteAllChips?: () => void
-  renderChip?: (
-    ChipComponent: MuiChipsInputChipComponent,
-    key: React.Key,
-    ChipProps: MuiChipsInputChipProps
-  ) => React.ReactNode
+  renderChip?: MuiChipsInputProps['renderChip']
 }
 
 // oxlint-disable-next-line viclafouch/no-forward-ref -- React 18 is a supported peer and gives no ref prop to a function component
@@ -96,7 +87,13 @@ export const TextFieldChips = React.forwardRef(
     }
 
     const updateChipIndexEditable = (chipIndex: number) => {
-      updateInputValue(chips[chipIndex])
+      const chip = chips[chipIndex]
+
+      if (chip === undefined) {
+        return
+      }
+
+      updateInputValue(chip)
       setChipIndexEditable(chipIndex)
       clearTextError()
     }
@@ -324,28 +321,18 @@ export const TextFieldChips = React.forwardRef(
               ...htmlInput
             },
             input: {
-              startAdornment: hasAtLeastOneChip
-                ? chips.map((chip, index) => {
-                    const key = `chip-${index}`
-                    const ChipProps: MuiChipsInputChipProps = {
-                      index,
-                      onEdit: handleEdit,
-                      label: chip,
-                      title: chip,
-                      isEditing: index === chipIndexEditable,
-                      size,
-                      disabled,
-                      disableEdition,
-                      onDelete: handleDeleteChip
-                    }
-
-                    return renderChip ? (
-                      renderChip(Chip, key, ChipProps)
-                    ) : (
-                      <Chip {...ChipProps} key={key} />
-                    )
-                  })
-                : null,
+              startAdornment: hasAtLeastOneChip ? (
+                <ChipList
+                  chips={chips}
+                  chipIndexEditable={chipIndexEditable}
+                  size={size}
+                  disabled={disabled}
+                  disableEdition={disableEdition}
+                  renderChip={renderChip}
+                  onEdit={handleEdit}
+                  onDelete={handleDeleteChip}
+                />
+              ) : null,
               endAdornment: !hideClearAll ? (
                 <EndAdornmentClose
                   style={{

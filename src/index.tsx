@@ -56,6 +56,11 @@ const MuiChipsInput = ({
     }
 
     const chip = value[chipIndex]
+
+    if (chip === undefined) {
+      return
+    }
+
     onChange?.(removeIndex(value, chipIndex))
     onDeleteChip?.(chip, chipIndex)
   }
