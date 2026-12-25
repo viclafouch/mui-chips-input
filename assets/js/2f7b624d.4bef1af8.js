@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkmui_chips_input_docs=globalThis.webpackChunkmui_chips_input_docs||[]).push([["265"],{910(i){i.exports=JSON.parse('{"metadata":{"permalink":"/mui-chips-input/blog","page":1,"postsPerPage":10,"totalPages":1,"totalCount":0,"blogDescription":"Blog","blogTitle":"Blog"}}')}}]);
