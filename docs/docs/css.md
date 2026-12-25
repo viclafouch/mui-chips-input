@@ -76,10 +76,12 @@ const theme = createTheme({
     MuiChipsInput: {
       defaultProps: { size: 'small' },
       styleOverrides: {
-        root: { maxWidth: 400 },
+        root: {
+          maxWidth: 400,
+          variants: [{ props: { hideClearButton: true }, style: { maxWidth: 300 } }]
+        },
         chip: { borderRadius: 4 }
-      },
-      variants: [{ props: { hideClearButton: true }, style: { maxWidth: 300 } }]
+      }
     }
   }
 })
@@ -88,7 +90,7 @@ const theme = createTheme({
 In TypeScript, declare the component once in your app, as [MUI does for a custom component](https://mui.com/material-ui/customization/creating-themed-components/#typescript):
 
 ```ts
-import type { ComponentsOverrides, ComponentsVariants, Theme } from '@mui/material/styles'
+import type { ComponentsOverrides, Theme } from '@mui/material/styles'
 import type { MuiChipsInputProps } from 'mui-chips-input'
 
 declare module '@mui/material/styles' {
@@ -104,7 +106,6 @@ declare module '@mui/material/styles' {
     MuiChipsInput?: {
       defaultProps?: ComponentsPropsList['MuiChipsInput']
       styleOverrides?: ComponentsOverrides<Omit<Theme, 'components'>>['MuiChipsInput']
-      variants?: ComponentsVariants['MuiChipsInput']
     }
   }
 }

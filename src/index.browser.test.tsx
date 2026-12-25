@@ -544,9 +544,13 @@ describe('components/MuiChipsInput integration', () => {
       MuiButton: {},
       MuiChipsInput: {
         defaultProps: { hideClearButton: true },
-        variants: [
-          { props: { hideClearButton: true }, style: { opacity: 0.5 } }
-        ]
+        styleOverrides: {
+          root: {
+            variants: [
+              { props: { hideClearButton: true }, style: { opacity: 0.5 } }
+            ]
+          }
+        }
       }
     }
     const theme = createTheme({ components })
