@@ -1,33 +1,46 @@
 import React from 'react'
-import { createTheme, ThemeProvider } from '@mui/material'
-import type { Meta, StoryFn } from '@storybook/react-vite'
-import { MuiChipsInput } from './index'
+import preview from '@storybook-config/preview'
+import { MuiChipsInput, type MuiChipsInputProps } from './index'
 
-export default {
+const MAX_CHIP_LENGTH = 10
+
+const meta = preview.meta({
   title: 'MuiChipsInput',
   component: MuiChipsInput
-} satisfies Meta<typeof MuiChipsInput>
+})
 
-const theme = createTheme()
+type ControlledChipsInputProps = MuiChipsInputProps
 
-export const Primary: StoryFn<typeof MuiChipsInput> = () => {
-  const [value, setValue] = React.useState<string[]>(['test'])
+const ControlledChipsInput = (props: ControlledChipsInputProps) => {
+  const [chips, setChips] = React.useState<string[]>(['test'])
 
-  const handleChange = (newValue: string[]) => {
-    setValue(newValue)
-  }
-
-  return (
-    <ThemeProvider theme={theme}>
-      <MuiChipsInput
-        fullWidth
-        sx={{ maxWidth: 400 }}
-        value={value}
-        disableEdition
-        label="Fruits"
-        clearInputOnBlur
-        onChange={handleChange}
-      />
-    </ThemeProvider>
-  )
+  return <MuiChipsInput {...props} value={chips} onChange={setChips} />
 }
+
+export const Primary = meta.story({
+  render: () => {
+    return <ControlledChipsInput label="Fruits" blurBehavior="clear" />
+  }
+})
+
+export const Validation = meta.story({
+  render: () => {
+    return (
+      <ControlledChipsInput
+        label="Fruits"
+        validate={(chip) => {
+          return [
+            {
+              isError: chip.length > MAX_CHIP_LENGTH,
+              textError: 'A fruit has at most 10 characters.'
+            },
+            {
+              isError: chip.includes('@'),
+              textError: 'A fruit has no "@".'
+            }
+          ]
+        }}
+      />
+    )
+  }
+})

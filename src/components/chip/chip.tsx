@@ -1,54 +1,77 @@
 import React from 'react'
+import { chipClasses } from '@mui/material/Chip'
+import { chipsInputClasses } from '@shared/constants/classes'
 import { KEYBOARD_KEY } from '@shared/constants/event'
-import type { MuiChipsInputChipProps } from '@/index.types'
+import { joinClassNames, resolveSlotProps } from '@shared/helpers/slots'
+import type { MuiChipsInputChipOwnerState } from '@shared/types/mui-chips-input'
 import { ChipStyled } from './chip.styled'
 
-type ChipProps = MuiChipsInputChipProps
+type ChipProps = {
+  ownerState: MuiChipsInputChipOwnerState
+  onEdit: () => void
+  onDelete: () => void
+}
 
-export const Chip = ({
-  className,
-  index,
-  onDelete,
-  disabled,
-  onEdit,
-  isEditing,
-  disableEdition,
-  ...restChipProps
-}: ChipProps) => {
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === KEYBOARD_KEY.enter) {
-      onDelete(index)
-    }
-  }
+function matchIsDeleteIcon(target: EventTarget): boolean {
+  return (
+    target instanceof Element &&
+    target.closest(`.${chipClasses.deleteIcon}`) !== null
+  )
+}
 
-  const handleDelete = (event: MouseEvent) => {
-    event?.preventDefault?.()
-    event?.stopPropagation?.()
-    onDelete(index)
-  }
-
-  const handleDoubleClick = (event: React.MouseEvent) => {
-    const isClickOnLabel =
-      'textContent' in event.target &&
-      event.target.textContent === restChipProps.label
-
-    if (isClickOnLabel && !disabled) {
-      onEdit(index)
-    }
-  }
+export const Chip = ({ ownerState, onEdit, onDelete }: ChipProps) => {
+  const {
+    chip,
+    isEditing,
+    size,
+    disabled,
+    disableEditing,
+    classes,
+    slots,
+    slotProps
+  } = ownerState
+  const ChipSlot = slots?.chip ?? ChipStyled
+  const chipProps = resolveSlotProps(slotProps?.chip, ownerState)
+  const isDisabled = disabled || Boolean(chipProps?.disabled)
+  const isEditable = !isDisabled && !disableEditing
 
   return (
-    <ChipStyled
-      className={`MuiChipsInput-Chip ${
-        isEditing ? 'MuiChipsInput-Chip-Editing' : ''
-      } ${className || ''}`}
-      onKeyDown={handleKeyDown}
-      disabled={disabled}
-      onDoubleClick={disableEdition ? undefined : handleDoubleClick}
-      tabIndex={disabled ? -1 : 0}
-      aria-disabled={disabled}
-      onDelete={handleDelete}
-      {...restChipProps}
+    <ChipSlot
+      size={size}
+      label={chip}
+      title={chip}
+      tabIndex={isDisabled ? -1 : 0}
+      {...chipProps}
+      disabled={isDisabled}
+      ownerState={ownerState}
+      className={joinClassNames(
+        chipsInputClasses.chip,
+        isEditing && chipsInputClasses.chipEditing,
+        classes?.chip,
+        isEditing && classes?.chipEditing,
+        chipProps?.className
+      )}
+      onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
+        chipProps?.onKeyDown?.(event)
+
+        if (isEditable && event.key === KEYBOARD_KEY.enter) {
+          onEdit()
+        }
+      }}
+      onDoubleClick={(event: React.MouseEvent<HTMLDivElement>) => {
+        chipProps?.onDoubleClick?.(event)
+
+        if (isEditable && !matchIsDeleteIcon(event.target)) {
+          onEdit()
+        }
+      }}
+      onDelete={(event: React.SyntheticEvent) => {
+        chipProps?.onDelete?.(event)
+
+        if (!isDisabled) {
+          onDelete()
+        }
+      }}
     />
   )
 }

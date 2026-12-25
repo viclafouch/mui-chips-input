@@ -1,8 +1,7 @@
 export const KEYBOARD_KEY = {
   enter: 'Enter',
-  backspace: 'Backspace'
+  backspace: 'Backspace',
+  tab: 'Tab'
 }
 
-export const KEYBOARD_KEYCODE = {
-  ime: 229
-}
+export const COMPOSITION_END_WINDOW_MS = 50

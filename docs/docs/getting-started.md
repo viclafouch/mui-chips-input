@@ -10,26 +10,9 @@ sidebar_position: 1
 npm install mui-chips-input
 ```
 
-or you can use **yarn**
-
-```bash
-yarn add mui-chips-input
-```
-
-### Peer dependencies
-
-You need to have these peer dependencies installed:
-
-- `react` >= 18
-- `react-dom` >= 18
-- `@mui/material` >= 7
-- `@mui/icons-material` >= 7
-- `@emotion/react` >= 11
-- `@emotion/styled` >= 11
+It needs [MUI](https://mui.com/material-ui/getting-started/installation/) 9, with the styling engine that MUI installs, and React 19. It supports [the browsers of MUI](https://mui.com/material-ui/getting-started/supported-platforms/).
 
 ## Simple usage
-
-Here is a simple usage for using the component:
 
 ```jsx
 import React from 'react'
@@ -48,23 +31,16 @@ const MyComponent = () => {
 }
 ```
 
-## Next.js integration
+## Next.js and TanStack Start
 
-Learn how to use MUI chips input with Next.js
+The components render on the server and carry `'use client'`: import them from a Server Component or a Client Component, with nothing to transpile.
 
-Once you have installed `MUI Chips Input` in your next.js project, it is important to transpile it as it is an ESM package first.
+In the App Router, MUI needs [its cache provider](https://mui.com/material-ui/integrations/nextjs/) in the root layout. Without it, React reports a hydration error, for any MUI component.
 
-```js
-// next.config.mjs
-/** @type {import('next').NextConfig} */
-const nextConfig = {
- transpilePackages: ['mui-chips-input'],
- // your config
-}
+With `defaultValue` and `name`, a component keeps its own value and sends it with its form. A Server Component can use it without any state:
 
-export default nextConfig
+```jsx
+<form action={save}>
+  <MuiChipsInput name="tags" />
+</form>
 ```
-
-## Congratulations !
-
-That's all, now let's deep dive into the [props](/docs/api-reference).

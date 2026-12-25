@@ -1,21 +1,30 @@
-import Chip from '@mui/material/Chip'
+import type React from 'react'
+import Chip, { type ChipProps } from '@mui/material/Chip'
 import { styled } from '@mui/material/styles'
 
-export const ChipStyled = styled(Chip)(({ theme, size }) => {
-  return `
-    max-width: 100%;
-    margin: 2px 4px;
-    height: ${size === 'small' ? '26px' : '32px'};
+type ChipStyledProps = ChipProps & {
+  ownerState: object
+}
 
+export const ChipStyled: React.ComponentType<ChipStyledProps> = styled(Chip, {
+  name: 'MuiChipsInput',
+  slot: 'chip'
+})(({ theme }) => {
+  const { palette } = theme.vars ?? theme
 
-    &[aria-disabled="true"] > svg {
-      color: ${theme.palette.action.disabled};
-      cursor: default;
-    }
-
-    &.MuiChipsInput-Chip-Editing {
-      background-color: ${theme.palette.primary.light};
-      color: ${theme.palette.primary.contrastText};
-    }
-  `
+  return {
+    maxWidth: '100%',
+    margin: '2px 4px',
+    height: 32,
+    variants: [
+      { props: { size: 'small' }, style: { height: 26 } },
+      {
+        props: { isEditing: true },
+        style: {
+          backgroundColor: palette.primary.light,
+          color: palette.primary.contrastText
+        }
+      }
+    ]
+  }
 })

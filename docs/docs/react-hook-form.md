@@ -4,11 +4,10 @@ sidebar_position: 7
 
 # React Hook Form
 
-Here an example if you want to plug `MuiChipsInput` to your form using [React Hook Form](https://react-hook-form.com/).
+`MuiChipsInput` in a form of [React Hook Form](https://react-hook-form.com/):
 
 ```tsx
 import React from "react";
-import ReactDOM from "react-dom";
 import Button from "@mui/material/Button";
 import { MuiChipsInput } from "mui-chips-input";
 import { Controller, useForm } from "react-hook-form";
@@ -36,10 +35,11 @@ const App = () => {
       <Controller
         name="chips"
         control={control}
-        render={({ field, fieldState }) => (
+        render={({ field: { ref, ...field }, fieldState }) => (
           <MuiChipsInput
             {...field}
-            hideClearAll
+            inputRef={ref}
+            hideClearButton
             helperText={fieldState.error?.message}
             error={fieldState.invalid}
           />
