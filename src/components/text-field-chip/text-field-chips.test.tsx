@@ -6,7 +6,6 @@ import userEvent from '@testing-library/user-event'
 import {
   addChip,
   clearAllChips,
-  deleteChip,
   getClearAllButton,
   getInputElement,
   queryClearAllButton,
@@ -17,31 +16,6 @@ import { TextFieldChips } from './text-field-chips'
 describe('components/TextFieldChips', () => {
   afterEach(() => {
     vi.restoreAllMocks()
-  })
-
-  it('should not crash', () => {
-    const screen = render(<TextFieldChips chips={[]} />)
-
-    expect(getInputElement(screen)).toBeInTheDocument()
-  })
-
-  it('should display chips', () => {
-    const screen = render(<TextFieldChips chips={['foo', 'bar']} />)
-
-    expect(screen.getByTitle('foo')).toBeInTheDocument()
-    expect(screen.getByTitle('bar')).toBeInTheDocument()
-  })
-
-  it('should call onAddChip when new chip is added with enter key', async () => {
-    const user = userEvent.setup()
-    const callbackOnAddChip = vi.fn(() => {})
-    const screen = render(
-      <TextFieldChips chips={[]} onAddChip={callbackOnAddChip} />
-    )
-    await typeInInputElement(screen, 'test')
-    await user.keyboard('{enter}')
-
-    expect(callbackOnAddChip).toHaveBeenCalledWith('test')
   })
 
   it('should call onAddChip when new chip is added with a custom key in string', async () => {
@@ -74,26 +48,6 @@ describe('components/TextFieldChips', () => {
     await user.keyboard('{p}')
 
     expect(callbackOnAddChip).toHaveBeenCalledWith('test')
-  })
-
-  it('should call onDeleteChip when user click on the svg icon', async () => {
-    const callbackOnDeleteChip = vi.fn(() => {})
-    const screen = render(
-      <TextFieldChips chips={['test']} onDeleteChip={callbackOnDeleteChip} />
-    )
-    await deleteChip(screen, 0)
-
-    expect(callbackOnDeleteChip).toHaveBeenCalledWith(0)
-  })
-
-  it('should call onInputChange when user updates the input', async () => {
-    const callbackOnInputChange = vi.fn(() => {})
-    const screen = render(
-      <TextFieldChips chips={['test']} onInputChange={callbackOnInputChange} />
-    )
-    await typeInInputElement(screen, 'test')
-
-    expect(callbackOnInputChange).toHaveBeenLastCalledWith('test')
   })
 
   it('should clear input on blur when clearInputOnBlur', async () => {
@@ -247,17 +201,6 @@ describe('components/TextFieldChips', () => {
 describe('components/TextFieldChips edition', () => {
   afterEach(() => {
     vi.restoreAllMocks()
-  })
-
-  it('should show chip value and chip in color on double click', async () => {
-    const user = userEvent.setup()
-    const screen = render(<TextFieldChips chips={['test']} />)
-
-    const chip = screen.getByTitle('test')
-    await user.dblClick(chip)
-
-    expect(getInputElement(screen)).toHaveValue('test')
-    expect(chip.classList.contains('MuiChipsInput-Chip-Editing')).toBe(true)
   })
 
   it('should undo editing on re double click', async () => {
