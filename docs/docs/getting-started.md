@@ -1,4 +1,5 @@
 ---
+description: Install mui-chips-input, render a first chips input, and use it with Next.js and TanStack Start.
 sidebar_position: 1
 ---
 
