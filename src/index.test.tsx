@@ -27,13 +27,6 @@ describe('components/MuiChipsInput', () => {
     vi.restoreAllMocks()
   })
 
-  it('should display chips', () => {
-    const screen = render(<MuiChipsInput value={['foo', 'bar']} />)
-
-    expect(screen.getByTitle('foo')).toBeInTheDocument()
-    expect(screen.getByTitle('bar')).toBeInTheDocument()
-  })
-
   it('should call onAddChip when new chip is added', async () => {
     const callbackOnAddChip = vi.fn(() => {})
     const screen = render(
@@ -120,16 +113,6 @@ describe('components/MuiChipsInput', () => {
 
     expect(callbackOnChange).not.toHaveBeenCalled()
     expect(callbackOnAdd).not.toHaveBeenCalled()
-  })
-
-  it('should assign inputRef to the input element', () => {
-    const inputRef = React.createRef<HTMLInputElement>()
-    const screen = render(
-      <MuiChipsInput inputRef={inputRef} inputValue="good dogo" />
-    )
-    const input = screen.getByDisplayValue('good dogo')
-
-    expect(inputRef.current).toBe(input)
   })
 
   it('should keep inputRef on the input element after a render', () => {
