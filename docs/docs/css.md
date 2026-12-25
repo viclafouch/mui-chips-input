@@ -2,40 +2,66 @@
 sidebar_position: 5
 ---
 
-# CSS
+# Customization
 
-Like any component, if you want to override a component's styles using custom classes, you can use the `className` prop.
+`MuiChipsInput` follows the conventions of [the MUI components](https://mui.com/material-ui/customization/overriding-component-structure/): the same `slots`, `slotProps`, `classes`, `sx` and theme keys.
+
+## Slots
+
+| Slot | Element | `slotProps` | `slots` | Class | Theme |
+| --- | --- | --- | --- | --- | --- |
+| `root` | The root element, a [TextField](https://mui.com/material-ui/api/text-field/) | | | `.MuiChipsInput-root` | yes |
+| `chip` | Each [Chip](https://mui.com/material-ui/api/chip/) | yes | yes | `.MuiChipsInput-chip` | yes |
+| `clearButton` | The [IconButton](https://mui.com/material-ui/api/icon-button/) that removes every chip | yes |  | `.MuiChipsInput-clearButton` | yes |
+| `clearIcon` | The icon of that button |  | yes |  |  |
+
+The slots of the [TextField](https://mui.com/material-ui/api/text-field/#slots) itself work too: `input`, `htmlInput`, `inputLabel` and `formHelperText`.
+
+One more class marks a state:
+
+- `.MuiChipsInput-chipEditing`: The chip that the user edits.
+
+## `slotProps`
+
+The props of a slot, as an object or as a function. The function receives the `ownerState`: the props of the component and its state. `chip` also receives its `chip`, its `index` and `isEditing`.
 
 ```jsx
-<MuiChipsInput className="my-class-name" />
+import FaceIcon from '@mui/icons-material/Face'
+
+<MuiChipsInput
+  slotProps={{
+    chip: ({ chip, index, isEditing }) => ({
+      icon: <FaceIcon />,
+      color: isEditing ? 'primary' : 'default'
+    }),
+    clearButton: { title: 'Tout supprimer', 'aria-label': 'Tout supprimer' }
+  }}
+/>
 ```
 
-Then, you can use the different global class names (see below) to target an element of `MuiChipsInput`.
+## `slots`
 
+A component that replaces the one of a slot. It receives the props of the slot and its `ownerState`, except for an icon, which receives the props of an [SvgIcon](https://mui.com/material-ui/api/svg-icon/).
 
-| 	Global class                            | Description                                                                                                                   |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `.MuiChipsInput-TextField`                        | 	Styles applied to the root element.                                                                                                                   |
-| `.MuiChipsInput-Chip`                        | 	Styles applied to the [Chip](https://mui.com/material-ui/api/chip/) component.                                                                                                                   |
-| `.MuiChipsInput-Chip-Editing`                        | 	Styles applied to the [Chip](https://mui.com/material-ui/api/chip/) component when user is editing it.                                                                                                                   |
+## Classes
 
-For example: target the `.MuiChipsInput-Chip` global class name to customize all chips.
-
-## Example with styled-components / emotion
+Target a class name, or take it from the exported `chipsInputClasses`:
 
 ```jsx
-import { styled } from 'styled-components' // or emotion
-import { MuiChipsInput } from 'mui-chips-input'
+import { styled } from '@mui/material/styles'
+import { MuiChipsInput, chipsInputClasses } from 'mui-chips-input'
 
-const MuiChipsInputStyled = styled(MuiChipsInput)`
-  & input {
-    color: red;
+const StyledMuiChipsInput = styled(MuiChipsInput)({
+  [`& .${chipsInputClasses.chip}`]: {
+    opacity: 0.8
   }
-`
+})
+```
 
-function MyComponent() {
-  return <MuiChipsInputStyled />
-}
+To add your own classes to the slots, with Tailwind CSS for example, use the `classes` prop:
+
+```jsx
+<MuiChipsInput classes={{ root: 'my-root', chip: 'my-class' }} />
 ```
 
 ## Theme
@@ -52,7 +78,8 @@ const theme = createTheme({
       styleOverrides: {
         root: { maxWidth: 400 },
         chip: { borderRadius: 4 }
-      }
+      },
+      variants: [{ props: { hideClearButton: true }, style: { maxWidth: 300 } }]
     }
   }
 })
@@ -66,7 +93,7 @@ import type { MuiChipsInputProps } from 'mui-chips-input'
 
 declare module '@mui/material/styles' {
   interface ComponentNameToClassKey {
-    MuiChipsInput: 'root' | 'chip'
+    MuiChipsInput: 'root' | 'chip' | 'clearButton'
   }
 
   interface ComponentsPropsList {
@@ -76,7 +103,7 @@ declare module '@mui/material/styles' {
   interface Components {
     MuiChipsInput?: {
       defaultProps?: ComponentsPropsList['MuiChipsInput']
-      styleOverrides?: ComponentsOverrides<Theme>['MuiChipsInput']
+      styleOverrides?: ComponentsOverrides<Omit<Theme, 'components'>>['MuiChipsInput']
       variants?: ComponentsVariants['MuiChipsInput']
     }
   }

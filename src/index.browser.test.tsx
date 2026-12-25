@@ -3,7 +3,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page, userEvent } from 'vitest/browser'
 import { createTheme, ThemeProvider } from '@mui/material/styles'
-import { MuiChipsInput, type MuiChipsInputProps } from './index'
+import {
+  chipsInputClasses,
+  MuiChipsInput,
+  type MuiChipsInputProps
+} from './index'
 
 const LABEL_LEADING = 3
 
@@ -73,13 +77,10 @@ describe('components/MuiChipsInput chips', () => {
 
   it.each(['a', ['a', 'p']])(
     'should add a chip with the custom key %s',
-    async (addOnWhichKey) => {
+    async (addOnKey) => {
       const handleAddChip = vi.fn(() => {})
       await render(
-        <ControlledChipsInput
-          addOnWhichKey={addOnWhichKey}
-          onAddChip={handleAddChip}
-        />
+        <ControlledChipsInput addOnKey={addOnKey} onAddChip={handleAddChip} />
       )
       await typeText('testa')
 
@@ -128,6 +129,24 @@ describe('components/MuiChipsInput chips', () => {
     expect(handleChange).toHaveBeenCalledWith(['test', 'bar'])
   })
 
+  it('should not edit the chip that takes the place of a deleted one', async () => {
+    await render(<ControlledChipsInput value={['a', 'b', 'c', 'd']} />)
+    await getChip('a').getByTestId('CancelIcon').dblClick()
+
+    await expect.element(getChip('b')).not.toBeInTheDocument()
+    await expect.element(getInput()).toHaveValue('')
+  })
+
+  it('should require a chip, not a text', async () => {
+    const { rerender } = await render(<MuiChipsInput required value={[]} />)
+
+    await expect.element(getInput()).toBeInvalid()
+
+    await rerender(<MuiChipsInput required value={['foo']} />)
+
+    await expect.element(getInput()).toBeValid()
+  })
+
   it('should delete the last chip with Backspace in an empty input', async () => {
     const handleChange = vi.fn(() => {})
     await render(
@@ -153,8 +172,8 @@ describe('components/MuiChipsInput chips', () => {
     await expect.element(page.getByTitle('Clear')).not.toBeVisible()
   })
 
-  it('should render no clear button with hideClearAll', async () => {
-    await render(<ControlledChipsInput value={['foo']} hideClearAll />)
+  it('should render no clear button with hideClearButton', async () => {
+    await render(<ControlledChipsInput value={['foo']} hideClearButton />)
 
     expect(page.getByTitle('Clear').elements()).toHaveLength(0)
   })
@@ -175,23 +194,50 @@ describe('components/MuiChipsInput chips', () => {
     expect(handleChange).not.toHaveBeenCalled()
   })
 
-  it('should render the chips of renderChip', async () => {
-    await render(
-      <ControlledChipsInput
-        value={['foo']}
-        renderChip={(ChipComponent, key, chipProps) => {
-          return (
-            <ChipComponent
-              key={key}
-              {...chipProps}
-              deleteIcon={<span>Remove</span>}
-            />
-          )
+  it('should customize each chip with slotProps, or replace it with slots', async () => {
+    const { rerender } = await render(
+      <MuiChipsInput
+        value={['foo', 'bar']}
+        slotProps={{
+          chip: ({ chip, index }) => {
+            return { label: `${index}:${chip}`, className: 'mine' }
+          }
         }}
       />
     )
 
-    await expect.element(page.getByText('Remove')).toBeVisible()
+    await expect.element(page.getByText('1:bar')).toBeVisible()
+    await expect.element(getChip('bar')).toHaveClass('mine')
+
+    await rerender(
+      <MuiChipsInput
+        value={['foo']}
+        slots={{
+          chip: ({ label }) => {
+            return <b>{label}!</b>
+          }
+        }}
+      />
+    )
+
+    await expect.element(page.getByText('foo!')).toBeVisible()
+  })
+
+  it('should keep its own chips and send them with the form', async () => {
+    await render(
+      <form>
+        <MuiChipsInput name="tags" defaultValue={['foo']} />
+      </form>
+    )
+    await typeText('bar{Enter}')
+    const [form] = document.forms
+
+    expect(new FormData(form).getAll('tags')).toStrictEqual(['foo', 'bar'])
+
+    form?.reset()
+
+    await expect.element(getChip('bar')).not.toBeInTheDocument()
+    await expect.element(getChip('foo')).toBeVisible()
   })
 })
 
@@ -215,11 +261,11 @@ describe('components/MuiChipsInput input', () => {
     await expect.element(getInput()).toHaveValue('foo')
   })
 
-  it('should clear the typed text on blur with clearInputOnBlur', async () => {
+  it('should clear the typed text on blur that clears', async () => {
     const handleInputChange = vi.fn(() => {})
     await render(
       <ControlledChipsInput
-        clearInputOnBlur
+        blurBehavior="clear"
         onInputChange={handleInputChange}
       />
     )
@@ -231,10 +277,12 @@ describe('components/MuiChipsInput input', () => {
   })
 
   it.each([clickOutside, userEvent.tab])(
-    'should add the typed text on blur with addOnBlur',
+    'should add the typed text on blur with blurBehavior="add"',
     async (leaveInput) => {
       const handleChange = vi.fn(() => {})
-      await render(<ControlledChipsInput addOnBlur onChange={handleChange} />)
+      await render(
+        <ControlledChipsInput blurBehavior="add" onChange={handleChange} />
+      )
       await typeText('foo')
       await leaveInput()
 
@@ -248,11 +296,15 @@ describe('components/MuiChipsInput disabled while typing', () => {
   it('should not add the typed text on blur', async () => {
     const handleChange = vi.fn(() => {})
     const { rerender } = await render(
-      <ControlledChipsInput addOnBlur onChange={handleChange} />
+      <ControlledChipsInput blurBehavior="add" onChange={handleChange} />
     )
     await typeText('foo')
     await rerender(
-      <ControlledChipsInput addOnBlur disabled onChange={handleChange} />
+      <ControlledChipsInput
+        blurBehavior="add"
+        disabled
+        onChange={handleChange}
+      />
     )
     await clickOutside()
 
@@ -366,19 +418,28 @@ describe('components/MuiChipsInput edition', () => {
     await expect.element(getInput()).toHaveValue('')
   })
 
+  it('should edit the focused chip with Enter', async () => {
+    await render(<ControlledChipsInput value={['foo']} />)
+    getChip('foo').element().focus()
+    await userEvent.keyboard('{Enter}')
+
+    await expect.element(getInput()).toHaveFocus()
+    await expect.element(getInput()).toHaveValue('foo')
+  })
+
   it('should stop the edition on a second double click', async () => {
     await render(<ControlledChipsInput value={['foo']} />)
     await getChip('foo').dblClick()
 
     await expect
       .element(getChip('foo'))
-      .toHaveClass('MuiChipsInput-Chip-Editing')
+      .toHaveClass(chipsInputClasses.chipEditing)
 
     await getChip('foo').dblClick()
 
     await expect
       .element(getChip('foo'))
-      .not.toHaveClass('MuiChipsInput-Chip-Editing')
+      .not.toHaveClass(chipsInputClasses.chipEditing)
     await expect.element(getInput()).toHaveValue('')
   })
 
@@ -390,11 +451,11 @@ describe('components/MuiChipsInput edition', () => {
     await expect.element(getInput()).toHaveValue('bar')
     await expect
       .element(getChip('foo'))
-      .not.toHaveClass('MuiChipsInput-Chip-Editing')
+      .not.toHaveClass(chipsInputClasses.chipEditing)
   })
 
-  it('should not edit a chip with disableEdition', async () => {
-    await render(<ControlledChipsInput value={['foo']} disableEdition />)
+  it('should not edit a chip with disableEditing', async () => {
+    await render(<ControlledChipsInput value={['foo']} disableEditing />)
     await getChip('foo').dblClick()
 
     await expect.element(getInput()).toHaveValue('')
@@ -412,7 +473,7 @@ describe('components/MuiChipsInput integration', () => {
       <MuiChipsInput ref={ref} inputRef={inputRef} value={['foo', 'bar']} />
     )
 
-    expect(ref.current).toHaveClass('MuiChipsInput-TextField')
+    expect(ref.current).toHaveClass(chipsInputClasses.root)
     expect(inputRef.current).toBe(getInput().element())
   })
 
@@ -482,8 +543,10 @@ describe('components/MuiChipsInput integration', () => {
     const components = {
       MuiButton: {},
       MuiChipsInput: {
-        defaultProps: { hideClearAll: true },
-        variants: [{ props: { hideClearAll: true }, style: { opacity: 0.5 } }]
+        defaultProps: { hideClearButton: true },
+        variants: [
+          { props: { hideClearButton: true }, style: { opacity: 0.5 } }
+        ]
       }
     }
     const theme = createTheme({ components })

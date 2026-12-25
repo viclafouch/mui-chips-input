@@ -1,77 +1,72 @@
 import type React from 'react'
-import type { ChipProps as MuiChipProps } from '@mui/material/Chip'
-import type { TextFieldProps as MuiTextFieldProps } from '@mui/material/TextField'
+import type { ChipProps } from '@mui/material/Chip'
+import type { IconButtonProps } from '@mui/material/IconButton'
+import type { SvgIconProps } from '@mui/material/SvgIcon'
+import type { TextFieldProps } from '@mui/material/TextField'
+import type { MuiChipsInputClasses } from '@shared/constants/classes'
+import type { SlotPropsOf } from '@shared/helpers/slots'
 
-type TextFieldProps = Omit<
-  MuiTextFieldProps,
-  | 'onChange'
-  | 'select'
-  | 'type'
-  | 'multiline'
+type BaseTextFieldProps = Omit<
+  TextFieldProps,
+  | 'classes'
   | 'defaultValue'
   | 'inputProps'
   | 'InputProps'
+  | 'multiline'
+  | 'onChange'
+  | 'select'
+  | 'slotProps'
+  | 'slots'
+  | 'type'
+  | 'value'
 >
-
-export type MuiChipsInputChipProps = MuiChipProps & {
-  index: number
-  label: string
-  title: string
-  isEditing: boolean
-  disableEdition?: boolean
-  size: MuiChipProps['size']
-  disabled: MuiChipProps['disabled']
-  onDelete: (index: number) => void
-  onEdit: (index: number) => void
-}
-
-export type MuiChipsInputChipComponent =
-  React.ElementType<MuiChipsInputChipProps>
-
-export type MuiChipsInputChip = string
 
 export type MuiChipsInputValidation = {
   isError: boolean
   textError: string
 }
 
-// oxlint-disable-next-line typescript/consistent-type-definitions -- interface preserved to avoid breaking change for consumers using declaration merging
-export interface BaseMuiChipsInputProps {
-  value?: MuiChipsInputChip[]
-  onInputChange?: (inputValue: string) => void
+export type MuiChipsInputProps = BaseTextFieldProps & {
+  value?: string[]
+  defaultValue?: string[]
   inputValue?: string
-  onAddChip?: (chipValue: MuiChipsInputChip, chipIndex: number) => void
-  onDeleteChip?: (chipValue: MuiChipsInputChip, chipIndex: number) => void
-  onEditChip?: (chipValue: MuiChipsInputChip, chipIndex: number) => void
-  onChange?: (value: MuiChipsInputChip[]) => void
-  addOnWhichKey?: string[] | string
-  renderChip?: (
-    ChipComponent: MuiChipsInputChipComponent,
-    key: React.Key,
-    ChipProps: MuiChipsInputChipProps
-  ) => React.ReactNode
-  hideClearAll?: boolean
-  disableEdition?: boolean
+  addOnKey?: string | string[]
+  blurBehavior?: 'keep' | 'clear' | 'add'
+  disableEditing?: boolean
   disableDeleteOnBackspace?: boolean
+  hideClearButton?: boolean
+  classes?: Partial<MuiChipsInputClasses>
+  onChange?: (value: string[]) => void
+  onInputChange?: (inputValue: string) => void
+  onAddChip?: (chip: string, index: number) => void
+  onEditChip?: (chip: string, index: number) => void
+  onDeleteChip?: (chip: string, index: number) => void
   validate?: (
-    chipValue: MuiChipsInputChip
+    chip: string
   ) => boolean | MuiChipsInputValidation | MuiChipsInputValidation[]
+  slots?: TextFieldProps['slots'] & {
+    chip?: React.ElementType<
+      ChipProps & { ownerState: MuiChipsInputChipOwnerState }
+    >
+    clearIcon?: React.ElementType<SvgIconProps>
+  }
+  slotProps?: TextFieldProps['slotProps'] & {
+    chip?: SlotPropsOf<ChipProps, MuiChipsInputChipOwnerState>
+    clearButton?: SlotPropsOf<IconButtonProps, MuiChipsInputOwnerState>
+  }
 }
 
-type ChipInputBlurBehavior =
-  | {
-      clearInputOnBlur: true
-      addOnBlur?: never
-    }
-  | {
-      clearInputOnBlur?: never
-      addOnBlur: true
-    }
-  | {
-      clearInputOnBlur?: false
-      addOnBlur?: false
-    }
+export type MuiChipsInputOwnerState = MuiChipsInputProps & {
+  blurBehavior: 'keep' | 'clear' | 'add'
+  disabled: boolean
+  disableEditing: boolean
+  disableDeleteOnBackspace: boolean
+  hideClearButton: boolean
+  value: string[]
+}
 
-export type MuiChipsInputProps = TextFieldProps &
-  BaseMuiChipsInputProps &
-  ChipInputBlurBehavior
+export type MuiChipsInputChipOwnerState = MuiChipsInputOwnerState & {
+  chip: string
+  index: number
+  isEditing: boolean
+}

@@ -1,74 +1,65 @@
 import React from 'react'
-import { ChipList } from '@components/chip-list/chip-list'
+import { Chip } from '@components/chip/chip'
+import { ClearAdornment } from '@components/clear-adornment/clear-adornment'
 import ClickAwayListener from '@mui/material/ClickAwayListener'
-import IconButton from '@mui/material/IconButton'
 import type { TextFieldProps } from '@mui/material/TextField'
-import { mergeSlotProps, useForkRef } from '@mui/material/utils'
+import { mergeSlotProps, useControlled, useForkRef } from '@mui/material/utils'
+import { chipsInputClasses } from '@shared/constants/classes'
 import {
   COMPOSITION_END_WINDOW_MS,
   KEYBOARD_KEY
 } from '@shared/constants/event'
-import { CloseIcon } from '@shared/constants/icons'
 import { prependStartAdornment } from '@shared/helpers/slot-props'
+import { joinClassNames } from '@shared/helpers/slots'
 import { getChipVerdict } from '@shared/helpers/validation'
-import type {
-  MuiChipsInputChip,
-  MuiChipsInputProps
-} from '@shared/types/mui-chips-input'
-import { EndAdornment, Root, TextError } from './text-field-chips.styled'
+import { useFormReset } from '@shared/hooks/use-form-reset'
+import type { MuiChipsInputOwnerState } from '@shared/types/mui-chips-input'
+import { Root, TextError } from './text-field-chips.styled'
 
-type TextFieldChipsProps = TextFieldProps &
-  Pick<
-    MuiChipsInputProps,
-    | 'addOnWhichKey'
-    | 'disableDeleteOnBackspace'
-    | 'disableEdition'
-    | 'hideClearAll'
-    | 'inputValue'
-    | 'onInputChange'
-    | 'renderChip'
-    | 'validate'
-  > & {
-    ownerState: object
-    chips: MuiChipsInputChip[]
-    onAddChip?: (chip: MuiChipsInputChip) => void
-    onEditChip?: (chip: MuiChipsInputChip, chipIndex: number) => void
-    onDeleteChip?: (chipIndex: number) => void
-    onDeleteAllChips?: () => void
-    clearInputOnBlur?: boolean
-    addOnBlur?: boolean
-  }
+type TextFieldChipsProps = TextFieldProps & {
+  ownerState: MuiChipsInputOwnerState
+  onAddChip: (chip: string) => void
+  onEditChip: (chip: string, index: number) => void
+  onDeleteChip: (index: number) => void
+  onDeleteAllChips: () => void
+  onReset: () => void
+}
 
 export const TextFieldChips = ({
   ownerState,
-  chips,
   onAddChip,
   onEditChip,
   onDeleteChip,
-  onInputChange,
-  disabled,
-  clearInputOnBlur,
-  addOnBlur,
-  validate,
+  onDeleteAllChips,
+  onReset,
   error,
   helperText,
-  hideClearAll,
-  slotProps,
-  size,
-  disableDeleteOnBackspace,
-  disableEdition,
-  className,
-  renderChip,
-  addOnWhichKey,
   onFocus,
   onCompositionEnd,
   onKeyDown,
-  onDeleteAllChips,
   inputRef: inputRefFromProps,
-  inputValue: inputValueControlled,
   ...restTextFieldProps
 }: TextFieldChipsProps) => {
-  const [inputValueUncontrolled, setInputValueUncontrolled] = React.useState('')
+  const {
+    value: chips,
+    inputValue: inputValueFromProps,
+    onInputChange,
+    addOnKey,
+    blurBehavior,
+    disabled,
+    disableDeleteOnBackspace,
+    hideClearButton,
+    validate,
+    classes,
+    slots,
+    slotProps
+  } = ownerState
+  const [inputValue, setInputValue] = useControlled({
+    controlled: inputValueFromProps,
+    default: '',
+    name: 'MuiChipsInput',
+    state: 'inputValue'
+  })
   const [textErrors, setTextErrors] = React.useState<string[]>([])
   const [chipIndexEditable, setChipIndexEditable] = React.useState<
     number | null
@@ -77,11 +68,17 @@ export const TextFieldChips = ({
   const inputRef = React.useRef<HTMLInputElement>(null)
   const compositionEndRef = React.useRef(Number.NEGATIVE_INFINITY)
   const handleInputRef = useForkRef(inputRef, inputRefFromProps)
-  const inputValue = inputValueControlled ?? inputValueUncontrolled
+
+  useFormReset(inputRef, () => {
+    onReset()
+    setInputValue('')
+    setTextErrors([])
+    setChipIndexEditable(null)
+  })
 
   const updateInputValue = (newInputValue: string) => {
     onInputChange?.(newInputValue)
-    setInputValueUncontrolled(newInputValue)
+    setInputValue(newInputValue)
   }
 
   const resetInput = () => {
@@ -114,9 +111,9 @@ export const TextFieldChips = ({
     }
 
     if (chipIndexEditable === null) {
-      onAddChip?.(chip)
+      onAddChip(chip)
     } else {
-      onEditChip?.(chip, chipIndexEditable)
+      onEditChip(chip, chipIndexEditable)
     }
 
     resetInput()
@@ -129,9 +126,9 @@ export const TextFieldChips = ({
 
     setIsFocusing(false)
 
-    if (chipIndexEditable !== null || clearInputOnBlur) {
+    if (chipIndexEditable !== null || blurBehavior === 'clear') {
       resetInput()
-    } else if (addOnBlur && inputValue !== '') {
+    } else if (blurBehavior === 'add' && inputValue !== '') {
       submitInputValue()
     }
   }
@@ -144,13 +141,13 @@ export const TextFieldChips = ({
 
     return (
       !isComposing &&
-      [addOnWhichKey || KEYBOARD_KEY.enter].flat().includes(event.key)
+      [addOnKey || KEYBOARD_KEY.enter].flat().includes(event.key)
     )
   }
 
   const deleteLastChip = () => {
     const lastChipIndex = chips.length - 1
-    onDeleteChip?.(lastChipIndex)
+    onDeleteChip(lastChipIndex)
 
     if (chipIndexEditable === lastChipIndex) {
       setChipIndexEditable(null)
@@ -182,15 +179,11 @@ export const TextFieldChips = ({
   }
 
   const handleClearAll = () => {
-    onDeleteAllChips?.()
+    onDeleteAllChips()
     resetInput()
   }
 
   const handleEdit = (chipIndex: number) => {
-    if (disabled || disableEdition) {
-      return
-    }
-
     const chip = chips[chipIndex]
 
     if (chipIndex === chipIndexEditable || chip === undefined) {
@@ -209,7 +202,7 @@ export const TextFieldChips = ({
       return
     }
 
-    onDeleteChip?.(chipIndex)
+    onDeleteChip(chipIndex)
 
     if (chipIndexEditable !== null) {
       resetInput()
@@ -218,18 +211,29 @@ export const TextFieldChips = ({
 
   const hasChips = chips.length > 0
   const hasTextErrors = textErrors.length > 0
-  const chipList = hasChips ? (
-    <ChipList
-      chips={chips}
-      chipIndexEditable={chipIndexEditable}
-      size={size}
-      disabled={disabled}
-      disableEdition={disableEdition}
-      renderChip={renderChip}
-      onEdit={handleEdit}
-      onDelete={handleDeleteChip}
-    />
-  ) : null
+  const chipList = hasChips
+    ? chips.map((chip, index) => {
+        const key = `chip-${index}`
+
+        return (
+          <Chip
+            key={key}
+            ownerState={{
+              ...ownerState,
+              chip,
+              index,
+              isEditing: index === chipIndexEditable
+            }}
+            onEdit={() => {
+              handleEdit(index)
+            }}
+            onDelete={() => {
+              handleDeleteChip(index)
+            }}
+          />
+        )
+      })
+    : null
 
   return (
     <ClickAwayListener onClickAway={handleClickAway}>
@@ -241,9 +245,11 @@ export const TextFieldChips = ({
         onChange={(event) => {
           updateInputValue(event.target.value)
         }}
-        className={`MuiChipsInput-TextField ${className || ''}`}
-        size={size}
-        disabled={disabled}
+        className={joinClassNames(
+          chipsInputClasses.root,
+          classes?.root,
+          restTextFieldProps.className
+        )}
         inputRef={handleInputRef}
         onFocus={handleFocus}
         onCompositionEnd={(event) => {
@@ -265,31 +271,24 @@ export const TextFieldChips = ({
               })
             : helperText
         }
+        slots={slots}
         slotProps={{
           ...slotProps,
           formHelperText: mergeSlotProps(slotProps?.formHelperText, {
             role: hasTextErrors ? 'alert' : undefined
           }),
           htmlInput: mergeSlotProps(slotProps?.htmlInput, {
-            enterKeyHint: 'done'
+            enterKeyHint: 'done',
+            required: restTextFieldProps.required && !hasChips
           }),
           input: mergeSlotProps(
             prependStartAdornment(slotProps?.input, chipList),
             {
-              endAdornment: hideClearAll ? null : (
-                <EndAdornment
-                  style={{ visibility: hasChips ? 'visible' : 'hidden' }}
-                >
-                  <IconButton
-                    aria-label="Clear"
-                    title="Clear"
-                    disabled={disabled}
-                    size="small"
-                    onClick={handleClearAll}
-                  >
-                    <CloseIcon fontSize="small" />
-                  </IconButton>
-                </EndAdornment>
+              endAdornment: hideClearButton ? null : (
+                <ClearAdornment
+                  ownerState={ownerState}
+                  onClear={handleClearAll}
+                />
               )
             }
           )

@@ -40,7 +40,7 @@ const App = () => {
           <MuiChipsInput
             {...field}
             inputRef={ref}
-            hideClearAll
+            hideClearButton
             helperText={fieldState.error?.message}
             error={fieldState.invalid}
           />

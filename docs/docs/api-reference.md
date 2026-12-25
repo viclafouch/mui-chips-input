@@ -15,6 +15,17 @@ This article discusses the API and props of **MuiChipsInput**. Props are defined
 <MuiChipsInput value={['foo', 'bar']} />
 ```
 
+## `defaultValue`
+
+- Type: `string[]`
+- Default: `[]`
+
+The first value of a component that keeps its own value, without [`value`](#value).
+
+```tsx
+<MuiChipsInput name="tags" defaultValue={['foo']} />
+```
+
 ## `onChange`
 
 - Type: `(value: string[]) => void`
@@ -73,7 +84,7 @@ const handleDeleteChip = (chipValue, chipIndex) => {
 - Type: `(chipValue: string, chipIndex: number) => void`
 - Default: `undefined`
 
-Gets called once the user has edited a chip. User can edit a chip by double clicking on it.
+Gets called once the user has edited a chip. The user edits a chip with a double click on it, or with Enter when it has the focus.
 
 ```tsx
 const handleEditChip = (chipValue, chipIndex) => {
@@ -103,18 +114,36 @@ const handleInputChange = (inputValue) => {
 <MuiChipsInput onInputChange={handleInputChange} />
 ```
 
-## `clearInputOnBlur`
+## `inputValue`
 
-- Type: `boolean`
-- Default: `false`
+- Type: `string` | `undefined`
+- Default: `undefined`
 
-Clear the input value when the user clicks outside the input.
+Controls the text of the input, with [`onInputChange`](#oninputchange).
+
+## `addOnKey`
+
+- Type: `string` | `string[]`
+- Default: `'Enter'`
+
+The [key](https://developer.mozilla.org/en-US/docs/Web/API/UI_Events/Keyboard_event_key_values), or the keys, that add a chip.
 
 ```tsx
-<MuiChipsInput clearInputOnBlur />
+<MuiChipsInput addOnKey={['Enter', ',']} />
 ```
 
-## `hideClearAll`
+## `blurBehavior`
+
+- Type: `'keep'` | `'clear'` | `'add'`
+- Default: `'keep'`
+
+What becomes of the typed text when the user leaves the input: it stays, it is erased, or it becomes a chip.
+
+```tsx
+<MuiChipsInput blurBehavior="add" />
+```
+
+## `hideClearButton`
 
 - Type: `boolean`
 - Default: `false`
@@ -122,18 +151,18 @@ Clear the input value when the user clicks outside the input.
 Hide the "x" icon button to prevent the user from deleting all the chips.
 
 ```tsx
-<MuiChipsInput hideClearAll />
+<MuiChipsInput hideClearButton />
 ```
 
-## `disableEdition`
+## `disableEditing`
 
 - Type: `boolean`
 - Default: `false`
 
-Prevent the user from editing a chip when double click on it.
+Prevent the user from editing a chip .
 
 ```tsx
-<MuiChipsInput disableEdition />
+<MuiChipsInput disableEditing />
 ```
 
 ## `disableDeleteOnBackspace`
@@ -145,30 +174,6 @@ By default, if the input field is empty and the user presses the delete key, the
 
 ```tsx
 <MuiChipsInput disableDeleteOnBackspace />
-```
-
-## `renderChip`
-
-- Type: `(ChipComponent: MuiChipsInputChipComponent, key: React.Key, ChipProps: MuiChipsInputChipProps) => JSX.Element`
-- Default: `undefined`
-
-Custom how to render a Chip element in case if you want to add / edit the [Chip props](https://mui.com/material-ui/api/chip/).
-
-```tsx
-<MuiChipsInput renderChip={(Component, key, props) => {
-  return <Component {...props} key={key} deleteIcon={<FaceIcon />} />
-}} />
-```
-
-## `addOnBlur`
-
-- Type: `boolean` | `undefined`
-- Default: `undefined`
-
-Enable this option to add a chip when the input element loses focus.
-
-```tsx
-<MuiChipsInput addOnBlur />
 ```
 
 ## `validate`
@@ -209,3 +214,7 @@ Return an array to run several validations. The text of each one that fails is d
   ]}
 />
 ```
+
+## `slots`, `slotProps`, `classes`
+
+See [Customization](/docs/css/).

@@ -19,7 +19,7 @@ const ControlledChipsInput = (props: ControlledChipsInputProps) => {
 
 export const Primary = meta.story({
   render: () => {
-    return <ControlledChipsInput label="Fruits" clearInputOnBlur />
+    return <ControlledChipsInput label="Fruits" blurBehavior="clear" />
   }
 })
 
