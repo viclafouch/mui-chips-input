@@ -1,4 +1,5 @@
 <div align="center">
+  <img src="https://viclafouch.github.io/mui-chips-input/img/logo.png" height="80" alt="" />
   <h1>MUI chips input</h1>
   <p>A chips input for <a href="https://mui.com/">MUI</a></p>
   <img src="https://github.com/viclafouch/mui-chips-input/blob/main/mui-chips-input.gif" width="100%" alt="The chips input in use" />

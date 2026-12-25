@@ -119,14 +119,14 @@ const handleInputChange = (inputValue) => {
 
 ## `inputValue`
 
-- Type: `string` | `undefined`
+- Type: `string`
 - Default: `undefined`
 
 Controls the text of the input, with [`onInputChange`](#oninputchange).
 
 ## `addOnKey`
 
-- Type: `string` | `string[]`
+- Type: `string | string[]`
 - Default: `'Enter'`
 
 The [key](https://developer.mozilla.org/en-US/docs/Web/API/UI_Events/Keyboard_event_key_values), or the keys, that add a chip.
@@ -137,7 +137,7 @@ The [key](https://developer.mozilla.org/en-US/docs/Web/API/UI_Events/Keyboard_ev
 
 ## `blurBehavior`
 
-- Type: `'keep'` | `'clear'` | `'add'`
+- Type: `'keep' | 'clear' | 'add'`
 - Default: `'keep'`
 
 What becomes of the typed text when the user leaves the input: it stays, it is erased, or it becomes a chip.
@@ -151,7 +151,7 @@ What becomes of the typed text when the user leaves the input: it stays, it is e
 - Type: `boolean`
 - Default: `false`
 
-Hide the "x" icon button to prevent the user from deleting all the chips.
+Hides the button that removes every chip.
 
 ```tsx
 <MuiChipsInput hideClearButton />
@@ -162,7 +162,7 @@ Hide the "x" icon button to prevent the user from deleting all the chips.
 - Type: `boolean`
 - Default: `false`
 
-Prevent the user from editing a chip.
+Prevents the user from editing a chip.
 
 ```tsx
 <MuiChipsInput disableEditing />
@@ -173,7 +173,7 @@ Prevent the user from editing a chip.
 - Type: `boolean`
 - Default: `false`
 
-Backspace in an empty input deletes the last chip. This prop turns that off.
+Stops Backspace, in an empty input, from removing the last chip.
 
 ```tsx
 <MuiChipsInput disableDeleteOnBackspace />

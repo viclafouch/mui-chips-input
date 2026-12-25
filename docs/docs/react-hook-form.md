@@ -8,45 +8,38 @@ sidebar_position: 7
 `MuiChipsInput` in a form of [React Hook Form](https://react-hook-form.com/):
 
 ```tsx
-import React from "react";
-import Button from "@mui/material/Button";
-import { MuiChipsInput } from "mui-chips-input";
-import { Controller, useForm } from "react-hook-form";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-
-const schema = z.object({
-  chips: z.array(z.string()).min(1),
-});
+import React from 'react'
+import Button from '@mui/material/Button'
+import { MuiChipsInput } from 'mui-chips-input'
+import { Controller, useForm } from 'react-hook-form'
 
 const App = () => {
   const { control, handleSubmit } = useForm({
     defaultValues: {
       chips: []
-    },
-    resolver: zodResolver(schema),
-  });
+    }
+  })
 
   const onSubmit = (data) => {
-    alert(JSON.stringify(data));
-  };
+    alert(JSON.stringify(data))
+  }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <Controller
         name="chips"
         control={control}
+        rules={{ validate: (chips) => chips.length > 0 }}
         render={({ field: { ref, ...field }, fieldState }) => (
           <MuiChipsInput
             {...field}
             inputRef={ref}
-            hideClearButton
-            helperText={fieldState.error?.message}
+            helperText={fieldState.invalid ? 'Add at least one chip' : ''}
             error={fieldState.invalid}
           />
         )}
       />
-     <div>
+      <div>
         <Button type="submit" variant="contained" sx={{ mt: 2 }}>
           Submit
         </Button>
@@ -56,4 +49,4 @@ const App = () => {
 }
 ```
 
-[![Edit on CodeSandbox](https://codesandbox.io/static/img/play-codesandbox.svg)](https://codesandbox.io/p/sandbox/stoic-christian-nzxtg5)
+[![Open in CodeSandbox](https://codesandbox.io/static/img/play-codesandbox.svg)](https://codesandbox.io/p/sandbox/stoic-christian-nzxtg5)
