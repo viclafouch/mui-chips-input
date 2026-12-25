@@ -37,3 +37,48 @@ function MyComponent() {
   return <MuiChipsInputStyled />
 }
 ```
+
+## Theme
+
+The theme customizes every `MuiChipsInput` of your app, as it does [any MUI component](https://mui.com/material-ui/customization/theme-components/).
+
+```jsx
+import { createTheme } from '@mui/material/styles'
+
+const theme = createTheme({
+  components: {
+    MuiChipsInput: {
+      defaultProps: { size: 'small' },
+      styleOverrides: {
+        root: { maxWidth: 400 },
+        chip: { borderRadius: 4 }
+      }
+    }
+  }
+})
+```
+
+In TypeScript, declare the component once in your app, as [MUI does for a custom component](https://mui.com/material-ui/customization/creating-themed-components/#typescript):
+
+```ts
+import type { ComponentsOverrides, ComponentsVariants, Theme } from '@mui/material/styles'
+import type { MuiChipsInputProps } from 'mui-chips-input'
+
+declare module '@mui/material/styles' {
+  interface ComponentNameToClassKey {
+    MuiChipsInput: 'root' | 'chip'
+  }
+
+  interface ComponentsPropsList {
+    MuiChipsInput: Partial<MuiChipsInputProps>
+  }
+
+  interface Components {
+    MuiChipsInput?: {
+      defaultProps?: ComponentsPropsList['MuiChipsInput']
+      styleOverrides?: ComponentsOverrides<Theme>['MuiChipsInput']
+      variants?: ComponentsVariants['MuiChipsInput']
+    }
+  }
+}
+```

@@ -1,6 +1,6 @@
 import React from 'react'
 import { KEYBOARD_KEY } from '@shared/constants/event'
-import type { MuiChipsInputChipProps } from '@/index.types'
+import type { MuiChipsInputChipProps } from '@shared/types/mui-chips-input'
 import { ChipStyled } from './chip.styled'
 
 type ChipProps = MuiChipsInputChipProps
@@ -21,9 +21,9 @@ export const Chip = ({
     }
   }
 
-  const handleDelete = (event: MouseEvent) => {
-    event?.preventDefault?.()
-    event?.stopPropagation?.()
+  const handleDelete = (event: React.SyntheticEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
     onDelete(index)
   }
 

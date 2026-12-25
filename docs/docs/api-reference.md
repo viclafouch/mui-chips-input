@@ -173,7 +173,7 @@ Enable this option to add a chip when the input element loses focus.
 
 ## `validate`
 
-- Type: `(chipValue: string) => boolean | { isError: boolean; textError: string }`
+- Type: `(chipValue: string) => boolean | MuiChipsInputValidation | MuiChipsInputValidation[]`
 - Default: `() => true`
 
 Set a validation to your new chips, or when user is editing a chip.
@@ -182,14 +182,30 @@ Set a validation to your new chips, or when user is editing a chip.
 <MuiChipsInput validate={(chipValue) => chipValue.length >= 3} />
 ```
 
-You can also display a text error if you need.
+To display a text, return a `MuiChipsInputValidation`:
 
 ```tsx
-<MuiChipsInput validate={(chipValue) => {
-    return {
-      isError: chipValue.length >= 3,
-      textError: 'the value must be at least 3 characters long'
+<MuiChipsInput
+  validate={(chipValue) => ({
+    isError: chipValue.length < 3,
+    textError: 'The value must be at least 3 characters long'
+  })}
+/>
+```
+
+Return an array to run several validations. The text of each one that fails is displayed.
+
+```tsx
+<MuiChipsInput
+  validate={(chipValue) => [
+    {
+      isError: chipValue.length > 40,
+      textError: 'The value is too long'
+    },
+    {
+      isError: chipValue.includes('@'),
+      textError: 'The value cannot contain "@"'
     }
-  }}
+  ]}
 />
 ```

@@ -4,7 +4,7 @@ import type {
   MuiChipsInputChip,
   MuiChipsInputChipProps,
   MuiChipsInputProps
-} from '@/index.types'
+} from '@shared/types/mui-chips-input'
 
 type ChipListProps = Pick<
   MuiChipsInputChipProps,

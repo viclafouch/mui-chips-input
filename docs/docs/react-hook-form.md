@@ -36,9 +36,10 @@ const App = () => {
       <Controller
         name="chips"
         control={control}
-        render={({ field, fieldState }) => (
+        render={({ field: { ref, ...field }, fieldState }) => (
           <MuiChipsInput
             {...field}
+            inputRef={ref}
             hideClearAll
             helperText={fieldState.error?.message}
             error={fieldState.invalid}

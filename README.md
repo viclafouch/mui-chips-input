@@ -16,12 +16,8 @@
 
 ## Installation
 
-```
-// with npm
+```bash
 npm install mui-chips-input
-
-// with yarn
-yarn add mui-chips-input
 ```
 
 ## Usage
@@ -45,27 +41,22 @@ const MyComponent = () => {
 
 ## Next.js integration
 
-Learn how to use MUI chips input with Next.js
-
-Once you have installed `MUI Chips Input` in your next.js project, it is important to transpile it as it is an ESM package first.
-
-```js
-// next.config.mjs
-/** @type {import('next').NextConfig} */
-const nextConfig = {
- transpilePackages: ['mui-chips-input'],
- // your config
-}
-
-export default nextConfig
-```
+The components carry `'use client'`: import them from a Server Component or a Client Component, with nothing to configure.
 
 ## [Documentation](https://viclafouch.github.io/mui-chips-input/)
 
 ## Migrate from v9 to v10
 
-The components, their props and the exported names do not change.
-
+- MUI 9 and React 19 are required. With MUI 7 or React 18, stay on v9.
+- The supported browsers are [those of MUI 9](https://mui.com/material-ui/getting-started/supported-platforms/): Chrome 117, Edge 121, Firefox 121 and Safari 17.
+- The components carry `'use client'`: `transpilePackages` is no longer needed in Next.js.
+- `slotProps` also takes functions, and your handlers run beside those of the component instead of replacing them.
+- The theme customizes the component through `components.MuiChipsInput`: `defaultProps`, `styleOverrides` and `variants`.
+- `@mui/icons-material` is no longer needed. Remove it if your app does not use it.
+- [`validate`](https://viclafouch.github.io/mui-chips-input/docs/api-reference/#validate) can return several results, to show several errors at once.
+- `ref` always gives the root element. It used to give the `<input>` after the second render: use `inputRef` for it.
+- `slotProps.input.startAdornment` now sits before the chips instead of replacing them.
+- The error of a refused chip is announced to screen readers.
 - The published file is now `dist/index.js`. An import of `mui-chips-input` stays the same. An import of `mui-chips-input/dist/mui-chips-input.es.js` must become `mui-chips-input`.
 - `package.json` has no `main` field anymore, only `exports`. A tool that does not read `exports`, such as webpack 4, no longer finds the package.
 - The published file is no longer minified: the bundler of your app does it.

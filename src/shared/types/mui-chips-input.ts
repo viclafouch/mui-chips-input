@@ -30,6 +30,11 @@ export type MuiChipsInputChipComponent =
 
 export type MuiChipsInputChip = string
 
+export type MuiChipsInputValidation = {
+  isError: boolean
+  textError: string
+}
+
 // oxlint-disable-next-line typescript/consistent-type-definitions -- interface preserved to avoid breaking change for consumers using declaration merging
 export interface BaseMuiChipsInputProps {
   value?: MuiChipsInputChip[]
@@ -50,7 +55,7 @@ export interface BaseMuiChipsInputProps {
   disableDeleteOnBackspace?: boolean
   validate?: (
     chipValue: MuiChipsInputChip
-  ) => boolean | { isError: boolean; textError: string }
+  ) => boolean | MuiChipsInputValidation | MuiChipsInputValidation[]
 }
 
 type ChipInputBlurBehavior =
