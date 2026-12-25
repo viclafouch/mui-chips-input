@@ -21,4 +21,4 @@ const MyComponent = () => {
 }
 ```
 
-[Documentation](https://viclafouch.github.io/mui-chips-input/) · [Releases](https://github.com/viclafouch/mui-chips-input/releases) · [MIT License](https://github.com/viclafouch/mui-chips-input/blob/main/LICENSE)
+[Documentation](https://viclafouch.github.io/mui-chips-input/) · [llms.txt](https://viclafouch.github.io/mui-chips-input/llms.txt) · [Releases](https://github.com/viclafouch/mui-chips-input/releases) · [MIT License](https://github.com/viclafouch/mui-chips-input/blob/main/LICENSE)

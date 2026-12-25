@@ -1,4 +1,5 @@
 ---
+description: Use MuiChipsInput in a form of React Hook Form, with validation.
 sidebar_position: 7
 ---
 

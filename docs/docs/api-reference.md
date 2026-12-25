@@ -1,4 +1,5 @@
 ---
+description: Every prop of MuiChipsInput, with its type, its default and an example.
 sidebar_position: 3
 ---
 
@@ -219,4 +220,4 @@ Return an array to run several validations. The text of each one that fails is d
 
 ## `slots`, `slotProps`, `classes`
 
-See [Customization](/docs/css/).
+See [Customization](./css.md).
