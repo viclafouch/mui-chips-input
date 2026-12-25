@@ -454,6 +454,79 @@ describe('components/MuiChipsInput edition', () => {
       .not.toHaveClass(chipsInputClasses.chipEditing)
   })
 
+  it.each([
+    { chips: ['bar', 'baz'], expected: ['bar!', 'baz'] },
+    { chips: ['foo', 'baz'], expected: ['foo', 'baz', 'bar!'] },
+    { chips: ['foo', 'BAR', 'baz'], expected: ['foo', 'bar!', 'baz'] }
+  ])(
+    'should edit no other chip when the parent changes the chips to $chips',
+    async ({ chips, expected }) => {
+      const handleChange = vi.fn(() => {})
+      const { rerender } = await render(
+        <MuiChipsInput value={['foo', 'bar', 'baz']} onChange={handleChange} />
+      )
+      await getChip('bar').dblClick()
+      await rerender(<MuiChipsInput value={chips} onChange={handleChange} />)
+      await userEvent.keyboard('{End}!{Enter}')
+
+      expect(handleChange).toHaveBeenCalledTimes(1)
+      expect(handleChange).toHaveBeenCalledWith(expected)
+    }
+  )
+
+  it('should not edit the chip that the parent adds after it removed the edited one', async () => {
+    const handleChange = vi.fn(() => {})
+    const { rerender } = await render(
+      <MuiChipsInput value={['foo', 'bar']} onChange={handleChange} />
+    )
+    await getChip('foo').dblClick()
+    await rerender(<MuiChipsInput value={['bar']} onChange={handleChange} />)
+    await rerender(
+      <MuiChipsInput value={['baz', 'bar']} onChange={handleChange} />
+    )
+    await userEvent.keyboard('{End}!{Enter}')
+
+    expect(handleChange).toHaveBeenCalledWith(['baz', 'bar', 'foo!'])
+  })
+
+  it('should edit a chip that the parent removes for a moment', async () => {
+    const handleChange = vi.fn(() => {})
+    const { rerender } = await render(
+      <MuiChipsInput value={['foo', 'bar']} onChange={handleChange} />
+    )
+    await getChip('bar').dblClick()
+    await rerender(<MuiChipsInput value={[]} onChange={handleChange} />)
+    await rerender(
+      <MuiChipsInput value={['foo', 'bar']} onChange={handleChange} />
+    )
+    await userEvent.keyboard('{End}!{Enter}')
+
+    expect(handleChange).toHaveBeenCalledWith(['foo', 'bar!'])
+  })
+
+  it('should cancel on blur the edition of a chip that the parent removed', async () => {
+    const handleChange = vi.fn(() => {})
+    const { rerender } = await render(
+      <MuiChipsInput
+        value={['foo', 'bar']}
+        blurBehavior="add"
+        onChange={handleChange}
+      />
+    )
+    await getChip('bar').dblClick()
+    await rerender(
+      <MuiChipsInput
+        value={['foo']}
+        blurBehavior="add"
+        onChange={handleChange}
+      />
+    )
+    await userEvent.tab()
+
+    await expect.element(getInput()).toHaveValue('')
+    expect(handleChange).not.toHaveBeenCalled()
+  })
+
   it('should not edit a chip with disableEditing', async () => {
     await render(<ControlledChipsInput value={['foo']} disableEditing />)
     await getChip('foo').dblClick()
