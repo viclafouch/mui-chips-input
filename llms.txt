@@ -1,0 +1,15 @@
+# MUI chips input
+
+> A chips input designed for the React library MUI
+
+All the pages in one file: [index.md](https://viclafouch.github.io/mui-chips-input/index.md), also served as llms-full.txt. A live demo runs on https://viclafouch.github.io/mui-chips-input/
+
+## Table of Contents
+
+- [Getting Started](https://viclafouch.github.io/mui-chips-input/docs/getting-started.md): Install mui-chips-input, render a first chips input, and use it with Next.js and TanStack Start.
+- [API Reference](https://viclafouch.github.io/mui-chips-input/docs/api-reference.md): Every prop of MuiChipsInput, with its type, its default and an example.
+- [Customization](https://viclafouch.github.io/mui-chips-input/docs/css.md): Style MuiChipsInput and replace its parts with slots, slotProps, classes and the MUI theme.
+- [TextField inheritance](https://viclafouch.github.io/mui-chips-input/docs/inheritance.md): The props of the MUI TextField that MuiChipsInput accepts, and those it refuses.
+- [Playground](https://viclafouch.github.io/mui-chips-input/docs/playground.md): Try MuiChipsInput live in a CodeSandbox.
+- [React Hook Form](https://viclafouch.github.io/mui-chips-input/docs/react-hook-form.md): Use MuiChipsInput in a form of React Hook Form, with validation.
+- [TypeScript](https://viclafouch.github.io/mui-chips-input/docs/typescript.md): Use MuiChipsInput with its types, in a complete example.
