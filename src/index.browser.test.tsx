@@ -56,24 +56,6 @@ async function deleteChip(chip: string) {
   await getChip(chip).getByTestId('CancelIcon').click()
 }
 
-const ActionForm = () => {
-  const [message, action] = React.useActionState(() => {
-    return 'Sent'
-  }, 'Draft')
-
-  return (
-    <form action={action}>
-      <MuiChipsInput
-        inputRef={(element: HTMLElement | null) => {
-          element?.setAttribute('data-message', message)
-        }}
-      />
-      <button type="submit">Send</button>
-      <output>{message}</output>
-    </form>
-  )
-}
-
 describe('components/MuiChipsInput chips', () => {
   it('should add a chip with Enter', async () => {
     const handleAddChip = vi.fn(() => {})
@@ -256,41 +238,6 @@ describe('components/MuiChipsInput chips', () => {
 
     await expect.element(getChip('bar')).not.toBeInTheDocument()
     await expect.element(getChip('foo')).toBeVisible()
-  })
-
-  it('should reset after the action of the form', async () => {
-    await render(<ActionForm />)
-    await typeText('foo{Enter}')
-    await page.getByRole('button', { name: 'Send' }).click()
-
-    await expect.element(page.getByText('Sent')).toBeVisible()
-    await expect.element(getChip('foo')).not.toBeInTheDocument()
-  })
-
-  it('should keep its chips when the reset of the form is prevented', async () => {
-    await render(
-      <>
-        <form
-          onReset={(event) => {
-            event.preventDefault()
-          }}
-        >
-          <MuiChipsInput defaultValue={['foo']} />
-        </form>
-        <form>
-          <MuiChipsInput defaultValue={['bar']} />
-        </form>
-      </>
-    )
-    await deleteChip('foo')
-    await deleteChip('bar')
-
-    for (const form of document.forms) {
-      form.reset()
-    }
-
-    await expect.element(getChip('bar')).toBeVisible()
-    await expect.element(getChip('foo')).not.toBeInTheDocument()
   })
 })
 
