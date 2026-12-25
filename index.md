@@ -167,14 +167,14 @@ const handleInputChange = (inputValue) => {
 
 ### `inputValue`
 
-- Type: `string` | `undefined`
+- Type: `string`
 - Default: `undefined`
 
 Controls the text of the input, with [`onInputChange`](#oninputchange).
 
 ### `addOnKey`
 
-- Type: `string` | `string[]`
+- Type: `string | string[]`
 - Default: `'Enter'`
 
 The [key](https://developer.mozilla.org/en-US/docs/Web/API/UI_Events/Keyboard_event_key_values), or the keys, that add a chip.
@@ -185,7 +185,7 @@ The [key](https://developer.mozilla.org/en-US/docs/Web/API/UI_Events/Keyboard_ev
 
 ### `blurBehavior`
 
-- Type: `'keep'` | `'clear'` | `'add'`
+- Type: `'keep' | 'clear' | 'add'`
 - Default: `'keep'`
 
 What becomes of the typed text when the user leaves the input: it stays, it is erased, or it becomes a chip.
@@ -199,7 +199,7 @@ What becomes of the typed text when the user leaves the input: it stays, it is e
 - Type: `boolean`
 - Default: `false`
 
-Hide the "x" icon button to prevent the user from deleting all the chips.
+Hides the button that removes every chip.
 
 ```tsx
 <MuiChipsInput hideClearButton />
@@ -210,7 +210,7 @@ Hide the "x" icon button to prevent the user from deleting all the chips.
 - Type: `boolean`
 - Default: `false`
 
-Prevent the user from editing a chip.
+Prevents the user from editing a chip.
 
 ```tsx
 <MuiChipsInput disableEditing />
@@ -221,7 +221,7 @@ Prevent the user from editing a chip.
 - Type: `boolean`
 - Default: `false`
 
-Backspace in an empty input deletes the last chip. This prop turns that off.
+Stops Backspace, in an empty input, from removing the last chip.
 
 ```tsx
 <MuiChipsInput disableDeleteOnBackspace />
@@ -387,8 +387,6 @@ declare module '@mui/material/styles' {
 
 `MuiChipsInput` also accepts the props of the MUI [TextField](https://mui.com/material-ui/api/text-field/), except `multiline`, `select`, `type`, `inputProps` and `InputProps`. For the last two, use [`slotProps`](https://viclafouch.github.io/mui-chips-input/docs/css.md#slotprops).
 
-#### Example
-
 ```jsx
 <MuiChipsInput size="small" variant="outlined" disabled />
 ```
@@ -399,7 +397,7 @@ declare module '@mui/material/styles' {
 
 Need to play around with **MuiChipsInput** in a live environment before deciding if it's the right fit? No problem.
 
-[![Edit on CodeSandbox](https://codesandbox.io/static/img/play-codesandbox.svg)](https://codesandbox.io/s/mui-chips-input-fsf9p3?theme=dark)
+[![Open in CodeSandbox](https://codesandbox.io/static/img/play-codesandbox.svg)](https://codesandbox.io/s/mui-chips-input-fsf9p3?theme=dark)
 
 ---
 
@@ -408,45 +406,38 @@ Need to play around with **MuiChipsInput** in a live environment before deciding
 `MuiChipsInput` in a form of [React Hook Form](https://react-hook-form.com/):
 
 ```tsx
-import React from "react";
-import Button from "@mui/material/Button";
-import { MuiChipsInput } from "mui-chips-input";
-import { Controller, useForm } from "react-hook-form";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-
-const schema = z.object({
-  chips: z.array(z.string()).min(1),
-});
+import React from 'react'
+import Button from '@mui/material/Button'
+import { MuiChipsInput } from 'mui-chips-input'
+import { Controller, useForm } from 'react-hook-form'
 
 const App = () => {
   const { control, handleSubmit } = useForm({
     defaultValues: {
       chips: []
-    },
-    resolver: zodResolver(schema),
-  });
+    }
+  })
 
   const onSubmit = (data) => {
-    alert(JSON.stringify(data));
-  };
+    alert(JSON.stringify(data))
+  }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <Controller
         name="chips"
         control={control}
+        rules={{ validate: (chips) => chips.length > 0 }}
         render={({ field: { ref, ...field }, fieldState }) => (
           <MuiChipsInput
             {...field}
             inputRef={ref}
-            hideClearButton
-            helperText={fieldState.error?.message}
+            helperText={fieldState.invalid ? 'Add at least one chip' : ''}
             error={fieldState.invalid}
           />
         )}
       />
-     <div>
+      <div>
         <Button type="submit" variant="contained" sx={{ mt: 2 }}>
           Submit
         </Button>
@@ -456,7 +447,7 @@ const App = () => {
 }
 ```
 
-[![Edit on CodeSandbox](https://codesandbox.io/static/img/play-codesandbox.svg)](https://codesandbox.io/p/sandbox/stoic-christian-nzxtg5)
+[![Open in CodeSandbox](https://codesandbox.io/static/img/play-codesandbox.svg)](https://codesandbox.io/p/sandbox/stoic-christian-nzxtg5)
 
 ---
 
