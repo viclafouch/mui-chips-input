@@ -4,12 +4,14 @@ sidebar_position: 3
 
 # API Reference
 
-This article discusses the API and props of **MuiChipsInput**. Props are defined within `MuiChipsInputProps`.
+The props are defined within `MuiChipsInputProps`.
 
 ## `value`
 
-- Type: `string[]` | `undefined`
-- Default: `[]`
+- Type: `string[]`
+- Default: `undefined`: the component keeps its own value
+
+Start a controlled value at `[]`, not at `undefined`. Give a new array at each change: an array changed in place is not seen.
 
 ```tsx
 <MuiChipsInput value={['foo', 'bar']} />
@@ -31,7 +33,7 @@ The first value of a component that keeps its own value, without [`value`](#valu
 - Type: `(value: string[]) => void`
 - Default: `undefined`
 
-Gets called once the user adds or removes a chip.
+Gets called once the user adds, edits or removes a chip.
 
 ```tsx
 const handleChange = (value) => {
@@ -99,7 +101,7 @@ const handleEditChip = (chipValue, chipIndex) => {
 
 ## `onInputChange`
 
-- Type: `(inputValue) => void`
+- Type: `(inputValue: string) => void`
 - Default: `undefined`
 
 Gets called once the user updates the input value.
@@ -159,7 +161,7 @@ Hide the "x" icon button to prevent the user from deleting all the chips.
 - Type: `boolean`
 - Default: `false`
 
-Prevent the user from editing a chip .
+Prevent the user from editing a chip.
 
 ```tsx
 <MuiChipsInput disableEditing />
@@ -170,7 +172,7 @@ Prevent the user from editing a chip .
 - Type: `boolean`
 - Default: `false`
 
-By default, if the input field is empty and the user presses the delete key, the last chip will be deleted. You can disable this logic.
+Backspace in an empty input deletes the last chip. This prop turns that off.
 
 ```tsx
 <MuiChipsInput disableDeleteOnBackspace />
@@ -179,9 +181,9 @@ By default, if the input field is empty and the user presses the delete key, the
 ## `validate`
 
 - Type: `(chipValue: string) => boolean | MuiChipsInputValidation | MuiChipsInputValidation[]`
-- Default: `() => true`
+- Default: `undefined`
 
-Set a validation to your new chips, or when user is editing a chip.
+Validates a chip that the user adds or edits. A refused chip stays in the input.
 
 ```tsx
 <MuiChipsInput validate={(chipValue) => chipValue.length >= 3} />
