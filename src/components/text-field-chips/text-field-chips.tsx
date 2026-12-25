@@ -9,6 +9,7 @@ import {
   COMPOSITION_END_WINDOW_MS,
   KEYBOARD_KEY
 } from '@shared/constants/event'
+import { type EditedChip, followEditedChip } from '@shared/helpers/edited-chip'
 import { prependStartAdornment } from '@shared/helpers/slot-props'
 import { joinClassNames } from '@shared/helpers/slots'
 import { getChipVerdict } from '@shared/helpers/validation'
@@ -61,9 +62,15 @@ export const TextFieldChips = ({
     state: 'inputValue'
   })
   const [textErrors, setTextErrors] = React.useState<string[]>([])
-  const [chipIndexEditable, setChipIndexEditable] = React.useState<
-    number | null
-  >(null)
+  const [editedChip, setEditedChip] = React.useState<EditedChip | null>(null)
+  const followedChip = editedChip && followEditedChip(chips, editedChip)
+  const chipIndexEditable =
+    followedChip && !followedChip.isMissing ? followedChip.index : null
+
+  if (followedChip !== editedChip) {
+    setEditedChip(followedChip)
+  }
+
   const [isFocusing, setIsFocusing] = React.useState(false)
   const inputRef = React.useRef<HTMLInputElement>(null)
   const compositionEndRef = React.useRef(Number.NEGATIVE_INFINITY)
@@ -73,7 +80,7 @@ export const TextFieldChips = ({
     onReset()
     setInputValue('')
     setTextErrors([])
-    setChipIndexEditable(null)
+    setEditedChip(null)
   })
 
   const updateInputValue = (newInputValue: string) => {
@@ -83,7 +90,7 @@ export const TextFieldChips = ({
 
   const resetInput = () => {
     setTextErrors([])
-    setChipIndexEditable(null)
+    setEditedChip(null)
     updateInputValue('')
   }
 
@@ -126,7 +133,7 @@ export const TextFieldChips = ({
 
     setIsFocusing(false)
 
-    if (chipIndexEditable !== null || blurBehavior === 'clear') {
+    if (editedChip || blurBehavior === 'clear') {
       resetInput()
     } else if (blurBehavior === 'add' && inputValue !== '') {
       submitInputValue()
@@ -150,7 +157,7 @@ export const TextFieldChips = ({
     onDeleteChip(lastChipIndex)
 
     if (chipIndexEditable === lastChipIndex) {
-      setChipIndexEditable(null)
+      setEditedChip(null)
     }
   }
 
@@ -190,7 +197,12 @@ export const TextFieldChips = ({
       resetInput()
     } else {
       updateInputValue(chip)
-      setChipIndexEditable(chipIndex)
+      setEditedChip({
+        chip,
+        index: chipIndex,
+        chipsCount: chips.length,
+        isMissing: false
+      })
       setTextErrors([])
     }
 
@@ -204,7 +216,7 @@ export const TextFieldChips = ({
 
     onDeleteChip(chipIndex)
 
-    if (chipIndexEditable !== null) {
+    if (editedChip) {
       resetInput()
     }
   }
