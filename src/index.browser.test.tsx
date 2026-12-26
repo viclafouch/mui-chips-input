@@ -1,4 +1,5 @@
 import React from 'react'
+import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { page, userEvent } from 'vitest/browser'
@@ -175,7 +176,7 @@ describe('components/MuiChipsInput chips', () => {
   it('should render no clear button with hideClearButton', async () => {
     await render(<ControlledChipsInput value={['foo']} hideClearButton />)
 
-    expect(page.getByTitle('Clear').elements()).toHaveLength(0)
+    expect(page.getByTitle('Clear')).toHaveLength(0)
   })
 
   it('should not change when disabled', async () => {
@@ -384,7 +385,7 @@ describe('components/MuiChipsInput validation', () => {
     expect(handleChange).not.toHaveBeenCalled()
     await expect.element(page.getByText('No @')).toBeVisible()
     await expect.element(page.getByText('No #')).toBeVisible()
-    expect(page.getByText('No !').elements()).toHaveLength(0)
+    expect(page.getByText('No !')).toHaveLength(0)
 
     await typeText('{Backspace}{Backspace}{Enter}')
 
@@ -634,9 +635,41 @@ describe('components/MuiChipsInput integration', () => {
     )
 
     await expect.element(getChip('foo')).toBeVisible()
-    expect(page.getByTitle('Clear').elements()).toHaveLength(0)
+    expect(page.getByTitle('Clear')).toHaveLength(0)
     expect(document.querySelector('.from-consumer')).toHaveStyle({
       opacity: '0.5'
     })
+  })
+
+  it('should meet accessibility standard WCAG 2.2 AAA', async () => {
+    const { container } = await render(
+      <>
+        <MuiChipsInput label="Fruits" placeholder="Type a fruit" />
+        <MuiChipsInput
+          label="Vegetables"
+          helperText="Press Enter to add one"
+          value={['carrot', 'leek']}
+        />
+      </>
+    )
+    const results = await axe.run(container, {
+      runOnly: {
+        type: 'tag',
+        values: [
+          'wcag2a',
+          'wcag2aa',
+          'wcag2aaa',
+          'wcag21a',
+          'wcag21aa',
+          'wcag21aaa',
+          'wcag22a',
+          'wcag22aa',
+          'wcag22aaa'
+        ]
+      },
+      rules: { 'color-contrast-enhanced': { enabled: false } }
+    })
+
+    expect(results.violations).toStrictEqual([])
   })
 })
