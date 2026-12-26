@@ -10,16 +10,6 @@ export default {
       items: [
         {
           type: 'link',
-          label: 'MUI OTP input',
-          href: 'https://viclafouch.github.io/mui-otp-input/'
-        },
-        {
-          type: 'link',
-          label: 'MUI tel input',
-          href: 'https://viclafouch.github.io/mui-tel-input/'
-        },
-        {
-          type: 'link',
           label: 'MUI color input',
           href: 'https://viclafouch.github.io/mui-color-input/'
         },
@@ -27,6 +17,16 @@ export default {
           type: 'link',
           label: 'MUI file input',
           href: 'https://viclafouch.github.io/mui-file-input/'
+        },
+        {
+          type: 'link',
+          label: 'MUI OTP input',
+          href: 'https://viclafouch.github.io/mui-otp-input/'
+        },
+        {
+          type: 'link',
+          label: 'MUI tel input',
+          href: 'https://viclafouch.github.io/mui-tel-input/'
         }
       ]
     }
